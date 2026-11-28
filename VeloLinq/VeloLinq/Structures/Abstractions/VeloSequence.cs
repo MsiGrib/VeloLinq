@@ -1,0 +1,20 @@
+﻿using VeloLinq.Interfaces;
+
+namespace VeloLinq.Structures.Abstractions;
+
+public readonly struct VeloSequence<T, TSource, TEnumerator>
+    where TSource : struct, IVeloSource<T, TEnumerator>
+    where TEnumerator : struct, IVeloEnumerator<T>
+{
+    private readonly TSource _source;
+
+    internal TSource Source => _source;
+
+    public SequenceInfo Info => _source.Info;
+
+    internal VeloSequence(TSource source)
+        => _source = source;
+
+    public TEnumerator GetEnumerator()
+        => _source.GetEnumerator();
+}
