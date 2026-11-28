@@ -17,22 +17,15 @@ public class CountBenchmarks
     {
         _data = BenchmarkData.Create(N);
 
-        int expected = ManualFor();
+        int expected = ManualLength();
 
         if (SystemLinq() != expected || VeloLinq() != expected)
             throw new InvalidOperationException("Benchmark implementations returned different results.");
     }
 
     [Benchmark(Baseline = true)]
-    public int ManualFor()
-    {
-        int count = 0;
-
-        for (int i = 0; i < _data.Length; i++)
-            count++;
-
-        return count;
-    }
+    public int ManualLength()
+        => _data.Length;
 
     [Benchmark]
     public int SystemLinq()

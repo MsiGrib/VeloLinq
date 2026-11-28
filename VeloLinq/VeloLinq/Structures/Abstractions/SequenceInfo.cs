@@ -1,4 +1,4 @@
-﻿namespace VeloLinq.Structures.Abstractions;
+namespace VeloLinq.Structures.Abstractions;
 
 public readonly struct SequenceInfo
 {
@@ -50,4 +50,31 @@ public readonly struct SequenceInfo
             HasRandomAccess,
             IsKnownEmpty,
             true);
+
+    internal SequenceInfo AfterSkip(int count)
+    {
+        int? exact = ExactCount is int exactCount ? Math.Max(0, exactCount - count) : null;
+        int? bound = UpperBound is int upperBound ? Math.Max(0, upperBound - count) : exact;
+
+        return new(
+            exact,
+            bound,
+            false,
+            IsKnownEmpty || exact == 0 || bound == 0,
+            IsSortedAscending);
+    }
+
+    internal SequenceInfo AfterTake(int count)
+    {
+        int? exact = ExactCount is int exactCount ? Math.Min(exactCount, count) : null;
+        int? bound = UpperBound is int upperBound ? Math.Min(upperBound, count) : exact;
+
+        return new(
+            exact,
+            bound,
+            false,
+            IsKnownEmpty || count == 0 || exact == 0 || bound == 0,
+            IsSortedAscending);
+    }
+
 }

@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Aggregations;
@@ -14,11 +15,10 @@ public class MaxBenchmarks
     [GlobalSetup]
     public void Setup()
     {
-        _data = Enumerable.Range(1, N).ToArray();
-
+        _data = BenchmarkData.CreateRandomSigned(N);
         int expected = ManualFor();
 
-        if (SystemLinq() != expected || VeloEnumerator() != expected)
+        if (SystemLinq() != expected || VeloLinq() != expected)
             throw new InvalidOperationException("Benchmark implementations returned different results.");
     }
 
@@ -26,36 +26,17 @@ public class MaxBenchmarks
     public int ManualFor()
     {
         int max = _data[0];
-
         for (int i = 1; i < _data.Length; i++)
         {
             if (_data[i] > max)
                 max = _data[i];
         }
-
         return max;
     }
 
     [Benchmark]
-    public int SystemLinq()
-        => _data.Max();
+    public int SystemLinq() => _data.Max();
 
     [Benchmark]
-    public int VeloEnumerator()
-    {
-        var enumerator = _data.AsVelo().GetEnumerator();
-
-        if (!enumerator.MoveNext())
-            throw new InvalidOperationException("Source must not be empty.");
-
-        int max = enumerator.Current;
-
-        while (enumerator.MoveNext())
-        {
-            if (enumerator.Current > max)
-                max = enumerator.Current;
-        }
-
-        return max;
-    }
+    public int VeloLinq() => _data.AsVelo().Max();
 }

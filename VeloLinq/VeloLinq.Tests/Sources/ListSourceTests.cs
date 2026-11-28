@@ -1,4 +1,4 @@
-﻿using VeloLinq.Extensions;
+using VeloLinq.Extensions;
 
 namespace VeloLinq.Tests.Sources;
 
@@ -19,4 +19,17 @@ public class ListSourceTests
     {
         Assert.Throws<ArgumentNullException>(() => VeloExtensions.AsVelo<int>((List<int>?)null));
     }
+
+    [Fact]
+    public void ListSourceSupportsNewTerminalsAndOperators()
+    {
+        List<int> values = [2, 4, 6, 8];
+        var sequence = values.AsVelo();
+
+        Assert.True(sequence.Any());
+        Assert.Equal(8, sequence.Last());
+        Assert.Equal(10, sequence.Skip(1).Take(2).Sum());
+        Assert.Equal(5d, sequence.Average());
+    }
+
 }

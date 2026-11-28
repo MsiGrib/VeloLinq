@@ -25,4 +25,13 @@ public class MinTests
     {
         Assert.Throws<InvalidOperationException>(() => Array.Empty<int>().AsVelo().Min());
     }
+
+    [Fact]
+    public void Min_UsesMetadataOnlyWhenCallerAssumesSorted()
+    {
+        int[] values = [1, 2, 3, 4, 5];
+        Assert.Equal(1, values.AsVelo().AssumeSortedAscending().Min());
+        Assert.Equal(-2, new[] { 5, 1, 8, -2, 3 }.AsVelo().Min());
+    }
+
 }
