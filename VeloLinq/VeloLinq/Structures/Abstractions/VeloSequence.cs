@@ -1,8 +1,9 @@
 ﻿using VeloLinq.Interfaces;
+using VeloLinq.Structures.Operators;
 
 namespace VeloLinq.Structures.Abstractions;
 
-public readonly struct VeloSequence<T, TSource, TEnumerator>
+public readonly partial struct VeloSequence<T, TSource, TEnumerator>
     where TSource : struct, IVeloSource<T, TEnumerator>
     where TEnumerator : struct, IVeloEnumerator<T>
 {

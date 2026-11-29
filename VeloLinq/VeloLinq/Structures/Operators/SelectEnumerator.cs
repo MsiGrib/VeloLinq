@@ -1,4 +1,4 @@
-﻿using VeloLinq.Interfaces;
+using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Operators;
 
@@ -7,7 +7,7 @@ public struct SelectEnumerator<T, TResult, TEnumerator, TSelector> : IVeloEnumer
     where TSelector : ISelector<T, TResult>
 {
     private TEnumerator _inner;
-    private readonly TSelector _selector;
+    private TSelector _selector;
     private TResult _current;
 
     public TResult Current => _current;

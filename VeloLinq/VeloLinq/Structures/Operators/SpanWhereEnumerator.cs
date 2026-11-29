@@ -1,4 +1,4 @@
-﻿using VeloLinq.Interfaces;
+using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Operators;
 
@@ -8,7 +8,7 @@ public ref struct SpanWhereEnumerator<T, TEnumerator, TPredicate>
     where TPredicate : struct, IPredicate<T>
 {
     private TEnumerator _inner;
-    private readonly TPredicate _predicate;
+    private TPredicate _predicate;
     private T _current;
 
     public T Current => _current;

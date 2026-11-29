@@ -1,4 +1,4 @@
-﻿using VeloLinq.Interfaces;
+using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Operators;
 
@@ -8,7 +8,7 @@ public ref struct SpanSelectEnumerator<T, TResult, TEnumerator, TSelector>
     where TSelector : ISelector<T, TResult>
 {
     private TEnumerator _inner;
-    private readonly TSelector _selector;
+    private TSelector _selector;
     private TResult _current;
 
     public TResult Current => _current;

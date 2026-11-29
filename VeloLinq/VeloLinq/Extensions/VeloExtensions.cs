@@ -6,7 +6,7 @@ using VeloLinq.Structures.Sources;
 
 namespace VeloLinq.Extensions;
 
-public static class VeloExtensions
+public static partial class VeloExtensions
 {
     public static VeloSequence<T, ArraySource<T>, ArrayEnumerator<T>> AsVelo<T>(this T[] source)
     {

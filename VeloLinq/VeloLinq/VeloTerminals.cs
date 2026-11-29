@@ -6,7 +6,7 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq;
 
-internal static class VeloTerminals
+internal static partial class VeloTerminals
 {
     internal static int Count<T, TEnumerator>(ref TEnumerator enumerator)
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
