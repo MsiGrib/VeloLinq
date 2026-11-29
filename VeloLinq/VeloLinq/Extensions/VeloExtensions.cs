@@ -42,7 +42,6 @@ public static class VeloExtensions
         where TEnumerator : struct, IVeloEnumerator<T>
         => source.Where(new DelegatePredicate<T>(predicate));
 
-    // This overload keeps the concrete selector struct in the resulting sequence.
     public static VeloSequence<TResult, SelectSource<T, TResult, TSource, TEnumerator, VeloSelector<T, TResult, TSelector>>, SelectEnumerator<T, TResult, TEnumerator, VeloSelector<T, TResult, TSelector>>>
         Select<T, TResult, TSource, TEnumerator, TSelector>(
             this VeloSequence<T, TSource, TEnumerator> source,
@@ -52,8 +51,6 @@ public static class VeloExtensions
         where TSelector : struct, ISelector<T, TResult>
         => new(new SelectSource<T, TResult, TSource, TEnumerator, VeloSelector<T, TResult, TSelector>>(source.Source, selector));
 
-    // This overload preserves the simple Select(new MySelector()) syntax.
-    // The selector is boxed once when the query is built, not once per element.
     public static VeloSequence<TResult, SelectSource<T, TResult, TSource, TEnumerator, ISelector<T, TResult>>, SelectEnumerator<T, TResult, TEnumerator, ISelector<T, TResult>>>
         Select<T, TResult, TSource, TEnumerator>(
             this VeloSequence<T, TSource, TEnumerator> source,
@@ -91,7 +88,6 @@ public static class VeloExtensions
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
         => source.Where(new DelegatePredicate<T>(predicate));
 
-    // Span counterpart of the concrete struct-selector overload.
     public static VeloSpanSequence<TResult, SpanSelectSource<T, TResult, TSource, TEnumerator, VeloSelector<T, TResult, TSelector>>, SpanSelectEnumerator<T, TResult, TEnumerator, VeloSelector<T, TResult, TSelector>>>
         Select<T, TResult, TSource, TEnumerator, TSelector>(
             this VeloSpanSequence<T, TSource, TEnumerator> source,
@@ -464,7 +460,6 @@ public static class VeloExtensions
         return VeloTerminals.AverageDecimal<TEnumerator>(ref enumerator);
     }
 
-    // ReadOnlySpan-backed sequences expose the same terminal operations without boxing.
     public static bool Any<T, TSource, TEnumerator>(this VeloSpanSequence<T, TSource, TEnumerator> source)
         where TSource : IVeloSource<T, TEnumerator>, allows ref struct
         where TEnumerator : IVeloEnumerator<T>, allows ref struct

@@ -419,8 +419,6 @@ internal static class VeloTerminals
 
                 if (currentIsNaN)
                 {
-                    // Enumerable.Max treats NaN as lower than every numeric value.
-                    // Preserve it only until the first non-NaN value is encountered.
                     if (!hasValue)
                     {
                         max = current;

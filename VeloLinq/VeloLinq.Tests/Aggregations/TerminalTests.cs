@@ -126,7 +126,6 @@ public class TerminalTests
         Assert.True(double.IsNaN(doubleValues.AsVelo().Min()));
         Assert.Equal(doubleValues.Max(), doubleValues.AsVelo().Max());
 
-        // Max must recover when the first value is NaN and ignore later NaNs.
         Assert.Equal(new[] { float.NaN, 2f, 4f }.Max(), new[] { float.NaN, 2f, 4f }.AsVelo().Max());
         Assert.Equal(new[] { 4d, double.NaN, 2d }.Max(), new[] { 4d, double.NaN, 2d }.AsVelo().Max());
         Assert.True(float.IsNaN(new[] { float.NaN, float.NaN }.AsVelo().Max()));
