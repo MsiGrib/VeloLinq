@@ -4,6 +4,8 @@ namespace VeloLinq.Tests.Sources;
 
 public class ArraySourceTests
 {
+    private static readonly int[] sourceArray = [1, 2, 3, 4];
+
     [Fact]
     public void AsVelo_EnumeratesArray()
     {
@@ -17,7 +19,7 @@ public class ArraySourceTests
     [Fact]
     public void AsVelo_ReportsExactCount()
     {
-        int count = new[] { 1, 2, 3, 4 }.AsVelo().Count();
+        int count = sourceArray.AsVelo().Count();
 
         Assert.Equal(4, count);
     }
@@ -25,6 +27,8 @@ public class ArraySourceTests
     [Fact]
     public void AsVelo_ThrowsForNullArray()
     {
-        Assert.Throws<ArgumentNullException>(() => VeloExtensions.AsVelo<int>((int[]?)null));
+#pragma warning disable CS8625 // Cannot convert null literal to non-nullable reference type.
+        Assert.Throws<ArgumentNullException>(() => VeloExtensions.AsVelo((int[]?)null));
+#pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
     }
 }

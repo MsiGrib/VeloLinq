@@ -1,5 +1,4 @@
 ﻿using VeloLinq.Interfaces;
-using VeloLinq.Structures.Operators;
 
 namespace VeloLinq.Structures.Abstractions;
 

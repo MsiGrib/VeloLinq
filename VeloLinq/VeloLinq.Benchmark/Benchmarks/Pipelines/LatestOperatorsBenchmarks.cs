@@ -26,6 +26,9 @@ public class LatestOperatorsBenchmarks
             || SystemLeftJoin() != VeloLeftJoin()
             || SystemRightJoin() != VeloRightJoin()
             || SystemFullJoin() != VeloFullJoin()
+            || SystemLeftJoinTuple() != VeloLeftJoinTuple()
+            || SystemRightJoinTuple() != VeloRightJoinTuple()
+            || SystemFullJoinTuple() != VeloFullJoinTuple()
             || SystemIndex() != VeloIndex()
             || SystemSequence() != VeloSequence()
             || SystemInfiniteSequence() != VeloInfiniteSequence()
@@ -71,6 +74,36 @@ public class LatestOperatorsBenchmarks
     [Benchmark]
     public long VeloFullJoin() => _first.AsVelo().FullJoin(_second, static value => value % 127,
         static value => value % 127, static (left, right) => (long)left + right).Sum();
+
+    [Benchmark]
+    public long SystemLeftJoinTuple() => _first.LeftJoin(_second,
+        static value => value % 127, static value => value % 127)
+        .Sum(static pair => (long)pair.Outer + pair.Inner);
+
+    [Benchmark]
+    public long VeloLeftJoinTuple() => _first.AsVelo().LeftJoin(_second,
+        static value => value % 127, static value => value % 127)
+        .Sum(static pair => (long)pair.Outer + pair.Inner);
+
+    [Benchmark]
+    public long SystemRightJoinTuple() => _first.RightJoin(_second,
+        static value => value % 127, static value => value % 127)
+        .Sum(static pair => pair.Outer + (long)pair.Inner);
+
+    [Benchmark]
+    public long VeloRightJoinTuple() => _first.AsVelo().RightJoin(_second,
+        static value => value % 127, static value => value % 127)
+        .Sum(static pair => pair.Outer + (long)pair.Inner);
+
+    [Benchmark]
+    public long SystemFullJoinTuple() => _first.FullJoin(_second,
+        static value => value % 127, static value => value % 127)
+        .Sum(static pair => pair.Outer + (long)pair.Inner);
+
+    [Benchmark]
+    public long VeloFullJoinTuple() => _first.AsVelo().FullJoin(_second,
+        static value => value % 127, static value => value % 127)
+        .Sum(static pair => pair.Outer + (long)pair.Inner);
 
     [Benchmark]
     public long SystemIndex() => _first.Index().Sum(static pair => (long)pair.Index + pair.Item);

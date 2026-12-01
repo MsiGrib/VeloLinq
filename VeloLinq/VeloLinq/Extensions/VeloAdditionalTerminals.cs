@@ -5,22 +5,19 @@ namespace VeloLinq.Extensions;
 
 public static partial class VeloExtensions
 {
-    public static int Count<T, TSource, TEnumerator, TPredicate>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        TPredicate predicate)
+    public static int Count<T, TSource, TEnumerator, TPredicate>(this VeloSequence<T, TSource, TEnumerator> source, TPredicate predicate)
         where TSource : struct, IVeloSource<T, TEnumerator>
         where TEnumerator : struct, IVeloEnumerator<T>
         where TPredicate : IPredicate<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.Count<T, TEnumerator, TPredicate>(ref enumerator, predicate);
     }
 
-    public static int Count<T, TSource, TEnumerator>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        Func<T, bool> predicate)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+    public static int Count<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, Func<T, bool> predicate)
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => source.Count(new DelegatePredicate<T>(predicate));
 
     public static long LongCount<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source)
@@ -29,48 +26,52 @@ public static partial class VeloExtensions
     {
         if (source.Info.ExactCount is int exact)
             return exact;
+
         if (source.Info.IsKnownEmpty)
             return 0L;
+
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.LongCount<T, TEnumerator>(ref enumerator);
     }
 
-    public static long LongCount<T, TSource, TEnumerator, TPredicate>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        TPredicate predicate)
+    public static long LongCount<T, TSource, TEnumerator, TPredicate>(this VeloSequence<T, TSource, TEnumerator> source, TPredicate predicate)
         where TSource : struct, IVeloSource<T, TEnumerator>
         where TEnumerator : struct, IVeloEnumerator<T>
         where TPredicate : IPredicate<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.LongCount<T, TEnumerator, TPredicate>(ref enumerator, predicate);
     }
 
-    public static long LongCount<T, TSource, TEnumerator>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        Func<T, bool> predicate)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+    public static long LongCount<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, Func<T, bool> predicate)
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => source.LongCount(new DelegatePredicate<T>(predicate));
 
-    public static bool TryGetNonEnumeratedCount<T, TSource, TEnumerator>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        out int count)
+    public static bool TryGetNonEnumeratedCount<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, out int count)
         where TSource : struct, IVeloSource<T, TEnumerator>
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         SequenceInfo info = source.Info;
+
         if (info.ExactCount is int exact)
         {
             count = exact;
+
             return true;
         }
+
         if (info.IsKnownEmpty)
         {
             count = 0;
+
             return true;
         }
+
         count = 0;
+
         return false;
     }
 
@@ -79,35 +80,32 @@ public static partial class VeloExtensions
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.Single<T, TEnumerator>(ref enumerator);
     }
 
-    public static T Single<T, TSource, TEnumerator, TPredicate>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        TPredicate predicate)
+    public static T Single<T, TSource, TEnumerator, TPredicate>(this VeloSequence<T, TSource, TEnumerator> source, TPredicate predicate)
         where TSource : struct, IVeloSource<T, TEnumerator>
         where TEnumerator : struct, IVeloEnumerator<T>
         where TPredicate : IPredicate<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.Single<T, TEnumerator, TPredicate>(ref enumerator, predicate);
     }
 
-    public static T Single<T, TSource, TEnumerator>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        Func<T, bool> predicate)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+    public static T Single<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, Func<T, bool> predicate)
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => source.Single(new DelegatePredicate<T>(predicate));
 
-    public static T SingleOrDefault<T, TSource, TEnumerator>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        T defaultValue = default!)
+    public static T SingleOrDefault<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, T defaultValue = default!)
         where TSource : struct, IVeloSource<T, TEnumerator>
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.SingleOrDefault<T, TEnumerator>(ref enumerator, defaultValue);
+
+        return VeloTerminals.SingleOrDefault(ref enumerator, defaultValue);
     }
 
     public static T SingleOrDefault<T, TSource, TEnumerator, TPredicate>(
@@ -119,15 +117,16 @@ public static partial class VeloExtensions
         where TPredicate : IPredicate<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.SingleOrDefault<T, TEnumerator, TPredicate>(ref enumerator, predicate, defaultValue);
+
+        return VeloTerminals.SingleOrDefault(ref enumerator, predicate, defaultValue);
     }
 
     public static T SingleOrDefault<T, TSource, TEnumerator>(
-        this VeloSequence<T, TSource, TEnumerator> source,
-        Func<T, bool> predicate,
-        T defaultValue = default!)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            this VeloSequence<T, TSource, TEnumerator> source,
+            Func<T, bool> predicate,
+            T defaultValue = default!)
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => source.SingleOrDefault(new DelegatePredicate<T>(predicate), defaultValue);
 
     public static T Aggregate<T, TSource, TEnumerator>(
@@ -138,7 +137,8 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(accumulator);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.Aggregate<T, TEnumerator>(ref enumerator, accumulator);
+
+        return VeloTerminals.Aggregate(ref enumerator, accumulator);
     }
 
     public static TAccumulate Aggregate<T, TSource, TEnumerator, TAccumulate>(
@@ -150,7 +150,8 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(accumulator);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.Aggregate<T, TEnumerator, TAccumulate>(ref enumerator, seed, accumulator);
+
+        return VeloTerminals.Aggregate(ref enumerator, seed, accumulator);
     }
 
     public static TResult Aggregate<T, TSource, TEnumerator, TAccumulate, TResult>(
@@ -164,7 +165,8 @@ public static partial class VeloExtensions
         ArgumentNullException.ThrowIfNull(accumulator);
         ArgumentNullException.ThrowIfNull(resultSelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.Aggregate<T, TEnumerator, TAccumulate, TResult>(ref enumerator, seed, accumulator, resultSelector);
+
+        return VeloTerminals.Aggregate(ref enumerator, seed, accumulator, resultSelector);
     }
 
     public static List<T> ToList<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source)
@@ -182,7 +184,8 @@ public static partial class VeloExtensions
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.ToHashSet<T, TEnumerator>(ref enumerator, comparer, source.Info.ExactCount);
+
+        return VeloTerminals.ToHashSet(ref enumerator, comparer, source.Info.ExactCount);
     }
 
     public static Dictionary<TKey, T> ToDictionary<T, TKey, TSource, TEnumerator>(
@@ -195,7 +198,8 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(keySelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.ToDictionary<T, TKey, TEnumerator>(ref enumerator, keySelector, comparer, source.Info.ExactCount);
+
+        return VeloTerminals.ToDictionary(ref enumerator, keySelector, comparer, source.Info.ExactCount);
     }
 
     public static Dictionary<TKey, TElement> ToDictionary<T, TKey, TElement, TSource, TEnumerator>(
@@ -210,7 +214,8 @@ public static partial class VeloExtensions
         ArgumentNullException.ThrowIfNull(keySelector);
         ArgumentNullException.ThrowIfNull(elementSelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.ToDictionary<T, TKey, TElement, TEnumerator>(ref enumerator, keySelector, elementSelector, comparer, source.Info.ExactCount);
+
+        return VeloTerminals.ToDictionary(ref enumerator, keySelector, elementSelector, comparer, source.Info.ExactCount);
     }
 
     public static bool SequenceEqual<T, TSource, TEnumerator>(
@@ -221,12 +226,16 @@ public static partial class VeloExtensions
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         ArgumentNullException.ThrowIfNull(second);
-        if (source.Info.ExactCount is int firstCount && System.Linq.Enumerable.TryGetNonEnumeratedCount(second, out int secondCount)
-            && firstCount != secondCount)
+        if (source.Info.ExactCount is int firstCount &&
+            Enumerable.TryGetNonEnumeratedCount(second, out int secondCount) &&
+            firstCount != secondCount)
+        {
             return false;
+        }
 
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.SequenceEqual<T, TEnumerator>(ref enumerator, second, comparer);
+
+        return VeloTerminals.SequenceEqual(ref enumerator, second, comparer);
     }
 
     public static bool SequenceEqual<T, TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator>(
@@ -238,11 +247,16 @@ public static partial class VeloExtensions
         where TSecondSource : struct, IVeloSource<T, TSecondEnumerator>
         where TSecondEnumerator : struct, IVeloEnumerator<T>
     {
-        if (first.Info.ExactCount is int firstCount && second.Info.ExactCount is int secondCount && firstCount != secondCount)
+        if (first.Info.ExactCount is int firstCount &&
+            second.Info.ExactCount is int secondCount &&
+            firstCount != secondCount)
+        {
             return false;
+        }
 
         TFirstEnumerator firstEnumerator = first.GetEnumerator();
         TSecondEnumerator secondEnumerator;
+
         try
         {
             secondEnumerator = second.GetEnumerator();
@@ -250,10 +264,11 @@ public static partial class VeloExtensions
         catch
         {
             firstEnumerator.Dispose();
+
             throw;
         }
 
-        return VeloTerminals.SequenceEqual<T, TFirstEnumerator, TSecondEnumerator>(ref firstEnumerator, ref secondEnumerator, comparer);
+        return VeloTerminals.SequenceEqual(ref firstEnumerator, ref secondEnumerator, comparer);
     }
 
     public static bool Contains<T, TSource, TEnumerator>(
@@ -265,6 +280,7 @@ public static partial class VeloExtensions
     {
         comparer ??= EqualityComparer<T>.Default;
         TEnumerator enumerator = source.GetEnumerator();
+
         try
         {
             while (enumerator.MoveNext())
@@ -272,6 +288,7 @@ public static partial class VeloExtensions
                 if (comparer.Equals(enumerator.Current, value))
                     return true;
             }
+
             return false;
         }
         finally
@@ -289,7 +306,8 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(keySelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.MinBy<TSource, TKey, TEnumerator>(ref enumerator, keySelector, comparer, maximum: false);
+
+        return VeloTerminals.MinBy(ref enumerator, keySelector, comparer, maximum: false);
     }
 
     public static TSource? MaxBy<TSource, TKey, TSourceType, TEnumerator>(
@@ -301,19 +319,22 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(keySelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.MinBy<TSource, TKey, TEnumerator>(ref enumerator, keySelector, comparer, maximum: true);
+
+        return VeloTerminals.MinBy(ref enumerator, keySelector, comparer, maximum: true);
     }
 
-    // ReadOnlySpan-backed sequences use the same terminal kernels without boxing their ref-struct enumerators.
     public static long LongCount<T, TSource, TEnumerator>(this VeloSpanSequence<T, TSource, TEnumerator> source)
         where TSource : IVeloSource<T, TEnumerator>, allows ref struct
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
     {
         if (source.Info.ExactCount is int exact)
             return exact;
+
         if (source.Info.IsKnownEmpty)
             return 0L;
+
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.LongCount<T, TEnumerator>(ref enumerator);
     }
 
@@ -322,6 +343,7 @@ public static partial class VeloExtensions
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.Single<T, TEnumerator>(ref enumerator);
     }
 
@@ -332,7 +354,8 @@ public static partial class VeloExtensions
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
     {
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.SingleOrDefault<T, TEnumerator>(ref enumerator, defaultValue);
+
+        return VeloTerminals.SingleOrDefault(ref enumerator, defaultValue);
     }
 
     public static TAccumulate Aggregate<T, TSource, TEnumerator, TAccumulate>(
@@ -344,7 +367,8 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(accumulator);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.Aggregate<T, TEnumerator, TAccumulate>(ref enumerator, seed, accumulator);
+
+        return VeloTerminals.Aggregate(ref enumerator, seed, accumulator);
     }
 
     public static List<T> ToList<T, TSource, TEnumerator>(this VeloSpanSequence<T, TSource, TEnumerator> source)
@@ -352,6 +376,7 @@ public static partial class VeloExtensions
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.ToList<T, TEnumerator>(ref enumerator, source.Info.ExactCount);
     }
     public static int Count<T, TSource, TEnumerator, TPredicate>(
@@ -362,14 +387,15 @@ public static partial class VeloExtensions
         where TPredicate : IPredicate<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.Count<T, TEnumerator, TPredicate>(ref enumerator, predicate);
     }
 
     public static int Count<T, TSource, TEnumerator>(
-        this VeloSpanSequence<T, TSource, TEnumerator> source,
-        Func<T, bool> predicate)
-        where TSource : IVeloSource<T, TEnumerator>, allows ref struct
-        where TEnumerator : IVeloEnumerator<T>, allows ref struct
+            this VeloSpanSequence<T, TSource, TEnumerator> source,
+            Func<T, bool> predicate)
+            where TSource : IVeloSource<T, TEnumerator>, allows ref struct
+            where TEnumerator : IVeloEnumerator<T>, allows ref struct
         => source.Count(new DelegatePredicate<T>(predicate));
 
     public static long LongCount<T, TSource, TEnumerator, TPredicate>(
@@ -380,14 +406,15 @@ public static partial class VeloExtensions
         where TPredicate : IPredicate<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.LongCount<T, TEnumerator, TPredicate>(ref enumerator, predicate);
     }
 
     public static long LongCount<T, TSource, TEnumerator>(
-        this VeloSpanSequence<T, TSource, TEnumerator> source,
-        Func<T, bool> predicate)
-        where TSource : IVeloSource<T, TEnumerator>, allows ref struct
-        where TEnumerator : IVeloEnumerator<T>, allows ref struct
+            this VeloSpanSequence<T, TSource, TEnumerator> source,
+            Func<T, bool> predicate)
+            where TSource : IVeloSource<T, TEnumerator>, allows ref struct
+            where TEnumerator : IVeloEnumerator<T>, allows ref struct
         => source.LongCount(new DelegatePredicate<T>(predicate));
 
     public static bool TryGetNonEnumeratedCount<T, TSource, TEnumerator>(
@@ -397,17 +424,23 @@ public static partial class VeloExtensions
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
     {
         SequenceInfo info = source.Info;
+
         if (info.ExactCount is int exact)
         {
             count = exact;
+
             return true;
         }
+
         if (info.IsKnownEmpty)
         {
             count = 0;
+
             return true;
         }
+
         count = 0;
+
         return false;
     }
 
@@ -419,14 +452,15 @@ public static partial class VeloExtensions
         where TPredicate : IPredicate<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
+
         return VeloTerminals.Single<T, TEnumerator, TPredicate>(ref enumerator, predicate);
     }
 
     public static T Single<T, TSource, TEnumerator>(
-        this VeloSpanSequence<T, TSource, TEnumerator> source,
-        Func<T, bool> predicate)
-        where TSource : IVeloSource<T, TEnumerator>, allows ref struct
-        where TEnumerator : IVeloEnumerator<T>, allows ref struct
+            this VeloSpanSequence<T, TSource, TEnumerator> source,
+            Func<T, bool> predicate)
+            where TSource : IVeloSource<T, TEnumerator>, allows ref struct
+            where TEnumerator : IVeloEnumerator<T>, allows ref struct
         => source.Single(new DelegatePredicate<T>(predicate));
 
     public static T SingleOrDefault<T, TSource, TEnumerator, TPredicate>(
@@ -438,15 +472,16 @@ public static partial class VeloExtensions
         where TPredicate : IPredicate<T>
     {
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.SingleOrDefault<T, TEnumerator, TPredicate>(ref enumerator, predicate, defaultValue);
+
+        return VeloTerminals.SingleOrDefault(ref enumerator, predicate, defaultValue);
     }
 
     public static T SingleOrDefault<T, TSource, TEnumerator>(
-        this VeloSpanSequence<T, TSource, TEnumerator> source,
-        Func<T, bool> predicate,
-        T defaultValue = default!)
-        where TSource : IVeloSource<T, TEnumerator>, allows ref struct
-        where TEnumerator : IVeloEnumerator<T>, allows ref struct
+            this VeloSpanSequence<T, TSource, TEnumerator> source,
+            Func<T, bool> predicate,
+            T defaultValue = default!)
+            where TSource : IVeloSource<T, TEnumerator>, allows ref struct
+            where TEnumerator : IVeloEnumerator<T>, allows ref struct
         => source.SingleOrDefault(new DelegatePredicate<T>(predicate), defaultValue);
 
     public static T Aggregate<T, TSource, TEnumerator>(
@@ -457,7 +492,8 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(accumulator);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.Aggregate<T, TEnumerator>(ref enumerator, accumulator);
+
+        return VeloTerminals.Aggregate(ref enumerator, accumulator);
     }
 
     public static TResult Aggregate<T, TSource, TEnumerator, TAccumulate, TResult>(
@@ -471,7 +507,8 @@ public static partial class VeloExtensions
         ArgumentNullException.ThrowIfNull(accumulator);
         ArgumentNullException.ThrowIfNull(resultSelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.Aggregate<T, TEnumerator, TAccumulate, TResult>(ref enumerator, seed, accumulator, resultSelector);
+
+        return VeloTerminals.Aggregate(ref enumerator, seed, accumulator, resultSelector);
     }
 
     public static HashSet<T> ToHashSet<T, TSource, TEnumerator>(
@@ -481,7 +518,8 @@ public static partial class VeloExtensions
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
     {
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.ToHashSet<T, TEnumerator>(ref enumerator, comparer, source.Info.ExactCount);
+
+        return VeloTerminals.ToHashSet(ref enumerator, comparer, source.Info.ExactCount);
     }
 
     public static Dictionary<TKey, T> ToDictionary<T, TKey, TSource, TEnumerator>(
@@ -494,7 +532,8 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(keySelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.ToDictionary<T, TKey, TEnumerator>(ref enumerator, keySelector, comparer, source.Info.ExactCount);
+
+        return VeloTerminals.ToDictionary(ref enumerator, keySelector, comparer, source.Info.ExactCount);
     }
 
     public static Dictionary<TKey, TElement> ToDictionary<T, TKey, TElement, TSource, TEnumerator>(
@@ -509,7 +548,8 @@ public static partial class VeloExtensions
         ArgumentNullException.ThrowIfNull(keySelector);
         ArgumentNullException.ThrowIfNull(elementSelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.ToDictionary<T, TKey, TElement, TEnumerator>(ref enumerator, keySelector, elementSelector, comparer, source.Info.ExactCount);
+
+        return VeloTerminals.ToDictionary(ref enumerator, keySelector, elementSelector, comparer, source.Info.ExactCount);
     }
 
     public static bool SequenceEqual<T, TSource, TEnumerator>(
@@ -520,10 +560,16 @@ public static partial class VeloExtensions
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
     {
         ArgumentNullException.ThrowIfNull(second);
-        if (source.Info.ExactCount is int firstCount && System.Linq.Enumerable.TryGetNonEnumeratedCount(second, out int secondCount) && firstCount != secondCount)
+        if (source.Info.ExactCount is int firstCount &&
+            Enumerable.TryGetNonEnumeratedCount(second, out int secondCount) &&
+            firstCount != secondCount)
+        {
             return false;
+        }
+
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.SequenceEqual<T, TEnumerator>(ref enumerator, second, comparer);
+
+        return VeloTerminals.SequenceEqual(ref enumerator, second, comparer);
     }
 
     public static TSource? MinBy<TSource, TKey, TSourceType, TEnumerator>(
@@ -535,7 +581,8 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(keySelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.MinBy<TSource, TKey, TEnumerator>(ref enumerator, keySelector, comparer, maximum: false);
+
+        return VeloTerminals.MinBy(ref enumerator, keySelector, comparer, maximum: false);
     }
 
     public static TSource? MaxBy<TSource, TKey, TSourceType, TEnumerator>(
@@ -547,7 +594,7 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(keySelector);
         TEnumerator enumerator = source.GetEnumerator();
-        return VeloTerminals.MinBy<TSource, TKey, TEnumerator>(ref enumerator, keySelector, comparer, maximum: true);
-    }
 
+        return VeloTerminals.MinBy(ref enumerator, keySelector, comparer, maximum: true);
+    }
 }

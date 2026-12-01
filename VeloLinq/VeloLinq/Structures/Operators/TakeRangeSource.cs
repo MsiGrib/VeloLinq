@@ -88,7 +88,7 @@ public readonly struct TakeRangeSource<T, TSource, TEnumerator>
 public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
-    private TEnumerator _source;
+    private readonly TEnumerator _source;
     private readonly Range _range;
     private List<T>? _buffer;
     private int _skipRemaining;
@@ -96,7 +96,7 @@ public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     private int _bufferIndex;
     private int _bufferEnd;
     private bool _initialized;
-    private bool _streamingMode;
+    private readonly bool _streamingMode;
     private bool _finished;
     private bool _sourceDisposed;
 
@@ -140,6 +140,9 @@ public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
 
     public bool MoveNext()
     {
+        if (_buffer is null)
+            throw new InvalidOperationException();
+
         if (_finished)
             return false;
 
@@ -154,6 +157,7 @@ public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         }
 
         Current = _buffer[_bufferIndex++];
+
         return true;
     }
 
@@ -195,7 +199,7 @@ public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
             return;
 
         _initialized = true;
-        List<T> all = new();
+        List<T> all = [];
         try
         {
             while (_source.MoveNext())

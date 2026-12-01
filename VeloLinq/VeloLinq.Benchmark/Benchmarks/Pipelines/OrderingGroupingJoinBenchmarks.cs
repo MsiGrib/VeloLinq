@@ -17,7 +17,11 @@ public class OrderingGroupingJoinBenchmarks
     {
         _outer = Enumerable.Range(0, N).Select(static value => (value * 17) % 4096).ToArray();
         _inner = Enumerable.Range(0, N).Select(static value => (value * 13) % 4096).ToArray();
-        if (SystemOrder() != VeloOrder() || SystemGroupBy() != VeloGroupBy() || SystemJoin() != VeloJoin())
+        if (SystemOrder() != VeloOrder()
+            || SystemGroupBy() != VeloGroupBy()
+            || SystemJoin() != VeloJoin()
+            || SystemJoinTuple() != VeloJoinTuple()
+            || SystemGroupJoin() != VeloGroupJoin())
             throw new InvalidOperationException("Ordering/grouping/join benchmark implementations returned different results.");
     }
 
@@ -44,4 +48,22 @@ public class OrderingGroupingJoinBenchmarks
     [Benchmark]
     public long VeloJoin() => _outer.AsVelo().Join(_inner, static value => value % 97, static value => value % 97,
         static (left, right) => (long)left + right).Sum();
+
+    [Benchmark]
+    public long SystemJoinTuple() => _outer.Join(_inner, static value => value % 97, static value => value % 97)
+        .Sum(static pair => (long)pair.Outer + pair.Inner);
+
+    [Benchmark]
+    public long VeloJoinTuple() => _outer.AsVelo()
+        .Join(_inner, static value => value % 97, static value => value % 97)
+        .Sum(static pair => (long)pair.Outer + pair.Inner);
+
+    [Benchmark]
+    public long SystemGroupJoin() => _outer.GroupJoin(_inner, static value => value % 97, static value => value % 97)
+        .Sum(static group => (long)group.Key * group.Count());
+
+    [Benchmark]
+    public long VeloGroupJoin() => _outer.AsVelo()
+        .GroupJoin(_inner, static value => value % 97, static value => value % 97)
+        .Sum(static group => (long)group.Key * group.Count());
 }

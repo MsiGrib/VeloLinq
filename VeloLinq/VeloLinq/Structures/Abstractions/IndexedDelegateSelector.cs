@@ -2,7 +2,6 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Abstractions;
 
-/// <summary>Adapts an indexed delegate to the value-type selector contract.</summary>
 public struct IndexedDelegateSelector<T, TResult> : ISelector<T, TResult>
 {
     private readonly Func<T, int, TResult> _selector;
@@ -19,6 +18,7 @@ public struct IndexedDelegateSelector<T, TResult> : ISelector<T, TResult>
     {
         int index = _index;
         _index = checked(_index + 1);
+
         return _selector(value, index);
     }
 }

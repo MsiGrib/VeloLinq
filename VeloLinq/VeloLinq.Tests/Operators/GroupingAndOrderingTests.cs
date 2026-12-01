@@ -108,6 +108,34 @@ public class GroupingAndOrderingTests
             static (x, y) => (x.Id, y.Id)).ToArray();
         Assert.Equal(expectedJoin, actualJoin);
 
+        // .NET 11 tuple-returning Join overload (without an explicit result selector).
+        var expectedJoinPairs = outer.Join(inner, static x => x.Category, static y => y.Category).ToArray();
+        var actualJoinPairs = outer.AsVelo().Join(inner, static x => x.Category, static y => y.Category).ToArray();
+        Assert.Equal(expectedJoinPairs, actualJoinPairs);
+        var actualJoinPairsFromVeloInner = outer.AsVelo()
+            .Join(inner.AsVelo(), static x => x.Category, static y => y.Category).ToArray();
+        Assert.Equal(expectedJoinPairs, actualJoinPairsFromVeloInner);
+
+        // .NET 11 GroupJoin overload without a result selector returns IGrouping<TOuter,TInner>.
+        // Its Key is the complete outer element (not the join key).
+        var expectedGroupJoinPairs = outer.GroupJoin(inner, static x => x.Category, static y => y.Category).ToArray();
+        var actualGroupJoinPairs = outer.AsVelo().GroupJoin(inner, static x => x.Category, static y => y.Category).ToArray();
+        Assert.Equal(expectedGroupJoinPairs.Length, actualGroupJoinPairs.Length);
+        for (int i = 0; i < expectedGroupJoinPairs.Length; i++)
+        {
+            Assert.Equal(expectedGroupJoinPairs[i].Key, actualGroupJoinPairs[i].Key);
+            Assert.Equal(expectedGroupJoinPairs[i].ToArray(), actualGroupJoinPairs[i].ToArray());
+        }
+
+        var actualGroupJoinPairsFromVeloInner = outer.AsVelo()
+            .GroupJoin(inner.AsVelo(), static x => x.Category, static y => y.Category).ToArray();
+        Assert.Equal(expectedGroupJoinPairs.Length, actualGroupJoinPairsFromVeloInner.Length);
+        for (int i = 0; i < expectedGroupJoinPairs.Length; i++)
+        {
+            Assert.Equal(expectedGroupJoinPairs[i].Key, actualGroupJoinPairsFromVeloInner[i].Key);
+            Assert.Equal(expectedGroupJoinPairs[i].ToArray(), actualGroupJoinPairsFromVeloInner[i].ToArray());
+        }
+
         var expectedGroupJoin = outer.GroupJoin(inner, static x => x.Category, static y => y.Category,
             static (x, group) => (x.Id, Ids: group.Select(static item => item.Id).ToArray())).ToArray();
         var actualGroupJoin = outer.AsVelo().GroupJoin(inner, static x => x.Category, static y => y.Category,
@@ -117,6 +145,16 @@ public class GroupingAndOrderingTests
         {
             Assert.Equal(expectedGroupJoin[i].Id, actualGroupJoin[i].Id);
             Assert.Equal(expectedGroupJoin[i].Ids, actualGroupJoin[i].Ids);
+        }
+
+        var actualGroupJoinFromVeloInner = outer.AsVelo().GroupJoin(inner.AsVelo(),
+            static x => x.Category, static y => y.Category,
+            static (x, group) => (x.Id, Ids: group.Select(static item => item.Id).ToArray())).ToArray();
+        Assert.Equal(expectedGroupJoin.Length, actualGroupJoinFromVeloInner.Length);
+        for (int i = 0; i < expectedGroupJoin.Length; i++)
+        {
+            Assert.Equal(expectedGroupJoin[i].Id, actualGroupJoinFromVeloInner[i].Id);
+            Assert.Equal(expectedGroupJoin[i].Ids, actualGroupJoinFromVeloInner[i].Ids);
         }
 
         Assert.Empty(Array.Empty<int>().AsVelo().Join(new[] { 1, 2 }, static x => x, static y => y, static (x, y) => x).ToArray());
@@ -139,6 +177,17 @@ public class GroupingAndOrderingTests
         Assert.Empty(joined);
         Assert.Equal(0, enumerations);
     }
+    [Fact]
+    public void NonGenericEnumerable_AsVeloSupportsCastAndOfType()
+    {
+        System.Collections.ArrayList values = new() { 1, "skip", 2, null, 3 };
+
+        Assert.Equal(System.Linq.Enumerable.OfType<int>(values), values.AsVelo().OfType<int>().ToArray());
+        Assert.Equal(System.Linq.Enumerable.Cast<int>(values).Take(1), values.AsVelo().Cast<int>().Take(1).ToArray());
+        Assert.Throws<InvalidCastException>(() => values.AsVelo().Cast<int>().ToArray());
+        Assert.Throws<ArgumentNullException>(() => VeloExtensions.AsVelo((System.Collections.IEnumerable)null!));
+    }
+
     [Fact]
     public void CountOnOrderByAndGroupByResult_DoesNotInvokeResultSelectors()
     {

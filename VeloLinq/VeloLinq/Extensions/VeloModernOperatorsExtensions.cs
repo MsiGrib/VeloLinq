@@ -7,14 +7,12 @@ namespace VeloLinq.Extensions;
 
 public static partial class VeloExtensions
 {
-    /// <summary>Returns the elements at the specified range of indexes.</summary>
     public static VeloSequence<T, TakeRangeSource<T, TSource, TEnumerator>, TakeRangeEnumerator<T, TEnumerator>>
         Take<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, Range range)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new TakeRangeSource<T, TSource, TEnumerator>(source.Source, range));
 
-    /// <summary>Zips three sequences together and returns tuples.</summary>
     public static VeloSequence<(TFirst First, TSecond Second, TThird Third),
         ZipThreeSource<TFirst, TSecond, TThird, (TFirst First, TSecond Second, TThird Third),
             TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator, TThirdSource, TThirdEnumerator>,
@@ -32,18 +30,31 @@ public static partial class VeloExtensions
         where TThirdSource : struct, IVeloSource<TThird, TThirdEnumerator>
         where TThirdEnumerator : struct, IVeloEnumerator<TThird>
     {
-        Func<TFirst, TSecond, TThird, (TFirst First, TSecond Second, TThird Third)> resultSelector =
-            static (a, b, c) => (a, b, c);
+        static (TFirst First, TSecond Second, TThird Third) resultSelector(TFirst a, TSecond b, TThird c) => (a, b, c);
 
-        return new(new ZipThreeSource<TFirst, TSecond, TThird,
-            (TFirst First, TSecond Second, TThird Third),
-            TFirstSource, TFirstEnumerator,
-            TSecondSource, TSecondEnumerator,
-            TThirdSource, TThirdEnumerator>(
-                first.Source, second.Source, third.Source, resultSelector));
+        return new(
+            new ZipThreeSource
+            <
+                TFirst,
+                TSecond,
+                TThird,
+                (TFirst First, TSecond Second, TThird Third),
+                TFirstSource,
+                TFirstEnumerator,
+                TSecondSource,
+                TSecondEnumerator,
+                TThirdSource,
+                TThirdEnumerator
+            >
+            (
+                first.Source,
+                second.Source,
+                third.Source,
+                resultSelector
+            )
+        );
     }
 
-    /// <summary>Zips three sequences together using a result selector.</summary>
     public static VeloSequence<TResult,
         ZipThreeSource<TFirst, TSecond, TThird, TResult,
             TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator, TThirdSource, TThirdEnumerator>,
@@ -64,14 +75,29 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(resultSelector);
 
-        return new(new ZipThreeSource<TFirst, TSecond, TThird, TResult,
-            TFirstSource, TFirstEnumerator,
-            TSecondSource, TSecondEnumerator,
-            TThirdSource, TThirdEnumerator>(
-                first.Source, second.Source, third.Source, resultSelector));
+        return new(
+            new ZipThreeSource
+            <
+                TFirst,
+                TSecond,
+                TThird,
+                TResult,
+                TFirstSource,
+                TFirstEnumerator,
+                TSecondSource,
+                TSecondEnumerator,
+                TThirdSource,
+                TThirdEnumerator
+            >
+            (
+                first.Source,
+                second.Source,
+                third.Source,
+                resultSelector
+            )
+        );
     }
 
-    /// <summary>Zips three enumerable inputs together and returns tuples.</summary>
     public static VeloSequence<(TFirst First, TSecond Second, TThird Third),
         ZipThreeSource<TFirst, TSecond, TThird, (TFirst First, TSecond Second, TThird Third),
             TFirstSource, TFirstEnumerator,
@@ -89,21 +115,31 @@ public static partial class VeloExtensions
         ArgumentNullException.ThrowIfNull(second);
         ArgumentNullException.ThrowIfNull(third);
 
-        Func<TFirst, TSecond, TThird, (TFirst First, TSecond Second, TThird Third)> resultSelector =
-            static (a, b, c) => (a, b, c);
+        static (TFirst First, TSecond Second, TThird Third) resultSelector(TFirst a, TSecond b, TThird c) => (a, b, c);
 
-        return new(new ZipThreeSource<TFirst, TSecond, TThird,
-            (TFirst First, TSecond Second, TThird Third),
-            TFirstSource, TFirstEnumerator,
-            EnumerableSource<TSecond>, EnumerableEnumerator<TSecond>,
-            EnumerableSource<TThird>, EnumerableEnumerator<TThird>>(
+        return new(
+            new ZipThreeSource
+            <
+                TFirst,
+                TSecond,
+                TThird,
+                (TFirst First, TSecond Second, TThird Third),
+                TFirstSource,
+                TFirstEnumerator,
+                EnumerableSource<TSecond>,
+                EnumerableEnumerator<TSecond>,
+                EnumerableSource<TThird>,
+                EnumerableEnumerator<TThird>
+            >
+            (
                 first.Source,
                 new EnumerableSource<TSecond>(second),
                 new EnumerableSource<TThird>(third),
-                resultSelector));
+resultSelector
+            )
+        );
     }
 
-    /// <summary>Zips three enumerable inputs together using a result selector.</summary>
     public static VeloSequence<TResult,
         ZipThreeSource<TFirst, TSecond, TThird, TResult,
             TFirstSource, TFirstEnumerator,
@@ -123,17 +159,28 @@ public static partial class VeloExtensions
         ArgumentNullException.ThrowIfNull(third);
         ArgumentNullException.ThrowIfNull(resultSelector);
 
-        return new(new ZipThreeSource<TFirst, TSecond, TThird, TResult,
+        return new(
+            new ZipThreeSource
+            <
+            TFirst,
+            TSecond,
+            TThird,
+            TResult,
             TFirstSource, TFirstEnumerator,
-            EnumerableSource<TSecond>, EnumerableEnumerator<TSecond>,
-            EnumerableSource<TThird>, EnumerableEnumerator<TThird>>(
+            EnumerableSource<TSecond>,
+            EnumerableEnumerator<TSecond>,
+            EnumerableSource<TThird>,
+            EnumerableEnumerator<TThird>
+            >
+            (
                 first.Source,
                 new EnumerableSource<TSecond>(second),
                 new EnumerableSource<TThird>(third),
-                resultSelector));
+                resultSelector
+            )
+        );
     }
 
-    /// <summary>Performs a left outer join, preserving all elements from the first sequence.</summary>
     public static VeloSequence<TResult,
         OuterJoinSource<TOuter, TInner, TKey, TResult,
             TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>,
@@ -146,15 +193,14 @@ public static partial class VeloExtensions
             Func<TInner, TKey> innerKeySelector,
             Func<TOuter, TInner, TResult> resultSelector,
             IEqualityComparer<TKey>? comparer = null)
-        where TOuterSource : struct, IVeloSource<TOuter, TOuterEnumerator>
-        where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
-        where TInnerSource : struct, IVeloSource<TInner, TInnerEnumerator>
-        where TInnerEnumerator : struct, IVeloEnumerator<TInner>
+            where TOuterSource : struct, IVeloSource<TOuter, TOuterEnumerator>
+            where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
+            where TInnerSource : struct, IVeloSource<TInner, TInnerEnumerator>
+            where TInnerEnumerator : struct, IVeloEnumerator<TInner>
         => new(new OuterJoinSource<TOuter, TInner, TKey, TResult,
             TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>(
             outer.Source, inner.Source, outerKeySelector, innerKeySelector, resultSelector, comparer));
 
-    /// <summary>Performs a right outer join, preserving all elements from the second sequence.</summary>
     public static VeloSequence<TResult,
         OuterJoinSource<TInner, TOuter, TKey, TResult,
             TInnerSource, TInnerEnumerator, TOuterSource, TOuterEnumerator>,
@@ -173,10 +219,28 @@ public static partial class VeloExtensions
         where TInnerEnumerator : struct, IVeloEnumerator<TInner>
     {
         ArgumentNullException.ThrowIfNull(resultSelector);
-        return new(new OuterJoinSource<TInner, TOuter, TKey, TResult,
-            TInnerSource, TInnerEnumerator, TOuterSource, TOuterEnumerator>(
-            inner.Source, outer.Source, innerKeySelector, outerKeySelector,
-            (innerItem, outerItem) => resultSelector(outerItem, innerItem), comparer));
+
+        return new(
+            new OuterJoinSource
+            <
+                TInner,
+                TOuter,
+                TKey,
+                TResult,
+                TInnerSource,
+                TInnerEnumerator,
+                TOuterSource,
+                TOuterEnumerator
+            >
+            (
+                inner.Source,
+                outer.Source,
+                innerKeySelector,
+                outerKeySelector,
+                (innerItem, outerItem) => resultSelector(outerItem, innerItem),
+                comparer
+            )
+        );
     }
 
     public static VeloSequence<TResult,
@@ -195,6 +259,7 @@ public static partial class VeloExtensions
         where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
     {
         ArgumentNullException.ThrowIfNull(inner);
+
         return outer.LeftJoin(inner.AsVelo(), outerKeySelector, innerKeySelector, resultSelector, comparer);
     }
 
@@ -214,6 +279,72 @@ public static partial class VeloExtensions
         where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
     {
         ArgumentNullException.ThrowIfNull(inner);
+
         return outer.RightJoin(inner.AsVelo(), outerKeySelector, innerKeySelector, resultSelector, comparer);
+    }
+    public static VeloSequence<(TOuter Outer, TInner? Inner),
+        OuterJoinSource<TOuter, TInner, TKey, (TOuter Outer, TInner? Inner), TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>,
+        OuterJoinEnumerator<TOuter, TInner, TKey, (TOuter Outer, TInner? Inner), TOuterEnumerator, TInnerSource, TInnerEnumerator>>
+        LeftJoin<TOuter, TInner, TKey, TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>(
+            this VeloSequence<TOuter, TOuterSource, TOuterEnumerator> outer,
+            VeloSequence<TInner, TInnerSource, TInnerEnumerator> inner,
+            Func<TOuter, TKey> outerKeySelector,
+            Func<TInner, TKey> innerKeySelector,
+            IEqualityComparer<TKey>? comparer = null)
+            where TOuterSource : struct, IVeloSource<TOuter, TOuterEnumerator>
+            where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
+            where TInnerSource : struct, IVeloSource<TInner, TInnerEnumerator>
+            where TInnerEnumerator : struct, IVeloEnumerator<TInner>
+        => outer.LeftJoin(inner, outerKeySelector, innerKeySelector,
+            static (outerItem, innerItem) => (outerItem, (TInner?)innerItem), comparer);
+
+    public static VeloSequence<(TOuter Outer, TInner? Inner),
+        OuterJoinSource<TOuter, TInner, TKey, (TOuter Outer, TInner? Inner), TOuterSource, TOuterEnumerator, EnumerableSource<TInner>, EnumerableEnumerator<TInner>>,
+        OuterJoinEnumerator<TOuter, TInner, TKey, (TOuter Outer, TInner? Inner), TOuterEnumerator, EnumerableSource<TInner>, EnumerableEnumerator<TInner>>>
+        LeftJoin<TOuter, TInner, TKey, TOuterSource, TOuterEnumerator>(
+            this VeloSequence<TOuter, TOuterSource, TOuterEnumerator> outer,
+            IEnumerable<TInner> inner,
+            Func<TOuter, TKey> outerKeySelector,
+            Func<TInner, TKey> innerKeySelector,
+            IEqualityComparer<TKey>? comparer = null)
+        where TOuterSource : struct, IVeloSource<TOuter, TOuterEnumerator>
+        where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
+    {
+        ArgumentNullException.ThrowIfNull(inner);
+
+        return outer.LeftJoin(inner.AsVelo(), outerKeySelector, innerKeySelector, comparer);
+    }
+
+    public static VeloSequence<(TOuter? Outer, TInner Inner),
+        OuterJoinSource<TInner, TOuter, TKey, (TOuter? Outer, TInner Inner), TInnerSource, TInnerEnumerator, TOuterSource, TOuterEnumerator>,
+        OuterJoinEnumerator<TInner, TOuter, TKey, (TOuter? Outer, TInner Inner), TInnerEnumerator, TOuterSource, TOuterEnumerator>>
+        RightJoin<TOuter, TInner, TKey, TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>(
+            this VeloSequence<TOuter, TOuterSource, TOuterEnumerator> outer,
+            VeloSequence<TInner, TInnerSource, TInnerEnumerator> inner,
+            Func<TOuter, TKey> outerKeySelector,
+            Func<TInner, TKey> innerKeySelector,
+            IEqualityComparer<TKey>? comparer = null)
+            where TOuterSource : struct, IVeloSource<TOuter, TOuterEnumerator>
+            where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
+            where TInnerSource : struct, IVeloSource<TInner, TInnerEnumerator>
+            where TInnerEnumerator : struct, IVeloEnumerator<TInner>
+        => outer.RightJoin(inner, outerKeySelector, innerKeySelector,
+            static (outerItem, innerItem) => ((TOuter?)outerItem, innerItem), comparer);
+
+    public static VeloSequence<(TOuter? Outer, TInner Inner),
+        OuterJoinSource<TInner, TOuter, TKey, (TOuter? Outer, TInner Inner), EnumerableSource<TInner>, EnumerableEnumerator<TInner>, TOuterSource, TOuterEnumerator>,
+        OuterJoinEnumerator<TInner, TOuter, TKey, (TOuter? Outer, TInner Inner), EnumerableEnumerator<TInner>, TOuterSource, TOuterEnumerator>>
+        RightJoin<TOuter, TInner, TKey, TOuterSource, TOuterEnumerator>(
+            this VeloSequence<TOuter, TOuterSource, TOuterEnumerator> outer,
+            IEnumerable<TInner> inner,
+            Func<TOuter, TKey> outerKeySelector,
+            Func<TInner, TKey> innerKeySelector,
+            IEqualityComparer<TKey>? comparer = null)
+        where TOuterSource : struct, IVeloSource<TOuter, TOuterEnumerator>
+        where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
+    {
+        ArgumentNullException.ThrowIfNull(inner);
+
+        return outer.RightJoin(inner.AsVelo(), outerKeySelector, innerKeySelector, comparer);
     }
 }

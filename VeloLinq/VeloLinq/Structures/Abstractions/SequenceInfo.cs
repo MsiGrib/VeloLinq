@@ -63,7 +63,8 @@ public readonly struct SequenceInfo
             bound,
             false,
             IsEmpty || exact == 0 || bound == 0,
-            IsSortedAscending);
+            IsSortedAscending
+        );
     }
 
     internal SequenceInfo AfterTake(int count)
@@ -76,15 +77,16 @@ public readonly struct SequenceInfo
             bound,
             false,
             IsEmpty || count == 0 || exact == 0 || bound == 0,
-            IsSortedAscending);
+            IsSortedAscending
+        );
     }
-
 
     internal SequenceInfo AfterAppend()
     {
         int? exact = ExactCount is int count && count < int.MaxValue ? count + 1 : null;
         int? baseBound = UpperBound ?? ExactCount;
         int? bound = baseBound is int upperBound && upperBound < int.MaxValue ? upperBound + 1 : exact;
+
         return new(exact, bound, false, false, false);
     }
 
@@ -101,18 +103,21 @@ public readonly struct SequenceInfo
             ? left + right
             : exact;
         bool empty = IsEmpty && other.IsEmpty;
+
         return new(exact, bound, false, empty, false);
     }
 
     internal SequenceInfo AfterDistinct()
     {
         bool empty = IsEmpty;
+
         return new(empty ? 0 : null, UpperBound ?? ExactCount, false, empty, IsSortedAscending);
     }
 
     internal SequenceInfo AfterReverse()
     {
         bool empty = IsEmpty;
+
         return new(ExactCount, UpperBound ?? ExactCount, false, empty, false);
     }
 
@@ -120,16 +125,19 @@ public readonly struct SequenceInfo
     {
         int? exact = ExactCount is int count ? Math.Max(1, count) : IsEmpty ? 1 : null;
         int? bound = UpperBound ?? ExactCount;
+
         if (bound is int value)
             bound = Math.Max(1, value);
         else if (IsEmpty)
             bound = 1;
+
         return new(exact, bound, false, false, false);
     }
 
     internal SequenceInfo AfterWhile()
     {
         bool empty = IsEmpty;
+
         return new(empty ? 0 : null, UpperBound ?? ExactCount, false, empty, IsSortedAscending);
     }
 
@@ -144,6 +152,7 @@ public readonly struct SequenceInfo
             ? Math.Min(left, right)
             : exact;
         bool empty = IsEmpty || other.IsEmpty || exact == 0;
+
         return new(exact, bound, false, empty, false);
     }
 
@@ -156,7 +165,7 @@ public readonly struct SequenceInfo
         int? bound = UpperBound is int upperBound
             ? CeilingDivide(upperBound, size)
             : exact;
+
         return new(exact, bound, false, IsEmpty || exact == 0, false);
     }
-
 }

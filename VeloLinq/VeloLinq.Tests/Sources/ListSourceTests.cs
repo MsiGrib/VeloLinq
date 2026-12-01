@@ -17,7 +17,9 @@ public class ListSourceTests
     [Fact]
     public void AsVelo_ThrowsForNullList()
     {
-        Assert.Throws<ArgumentNullException>(() => VeloExtensions.AsVelo<int>((List<int>?)null));
+#pragma warning disable CS8625 // Cannot convert null literal to non-nullable reference type.
+        Assert.Throws<ArgumentNullException>(() => VeloExtensions.AsVelo((List<int>?)null));
+#pragma warning restore CS8625 // Cannot convert null literal to non-nullable reference type.
     }
 
     [Fact]

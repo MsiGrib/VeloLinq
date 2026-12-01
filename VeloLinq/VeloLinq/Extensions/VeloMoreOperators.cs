@@ -19,7 +19,17 @@ public static partial class VeloExtensions
     public static VeloSequence<T, EnumerableSource<T>, EnumerableEnumerator<T>> AsVelo<T>(this IEnumerable<T> source)
     {
         ArgumentNullException.ThrowIfNull(source);
+
         return new VeloSequence<T, EnumerableSource<T>, EnumerableEnumerator<T>>(new EnumerableSource<T>(source));
+    }
+
+    public static VeloSequence<object?, EnumerableSource<object?>, EnumerableEnumerator<object?>> AsVelo(
+        this System.Collections.IEnumerable source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+        IEnumerable<object?> typed = Enumerable.Cast<object?>(source);
+
+        return new VeloSequence<object?, EnumerableSource<object?>, EnumerableEnumerator<object?>>(new EnumerableSource<object?>(typed));
     }
 
     public static VeloSequence<T, ConcatSource<T, TFirstSource, TFirstEnumerator, EnumerableSource<T>, EnumerableEnumerator<T>>,
@@ -32,6 +42,7 @@ public static partial class VeloExtensions
     {
         ArgumentNullException.ThrowIfNull(second);
         VeloSequence<T, EnumerableSource<T>, EnumerableEnumerator<T>> secondSequence = second.AsVelo();
+
         return first.Concat(secondSequence);
     }
 
@@ -40,8 +51,8 @@ public static partial class VeloExtensions
         SelectMany<T, TResult, TSource, TEnumerator>(
             this VeloSequence<T, TSource, TEnumerator> source,
             Func<T, IEnumerable<TResult>> collectionSelector)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new SelectManySource<T, TResult, TResult, TSource, TEnumerator>(
             source.Source, collectionSelector, static (_, item) => item));
 
@@ -51,8 +62,8 @@ public static partial class VeloExtensions
             this VeloSequence<T, TSource, TEnumerator> source,
             Func<T, IEnumerable<TCollection>> collectionSelector,
             Func<T, TCollection, TResult> resultSelector)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new SelectManySource<T, TCollection, TResult, TSource, TEnumerator>(source.Source, collectionSelector, resultSelector));
 
     public static VeloSequence<TResult, IndexedSelectManySource<T, TResult, TResult, TSource, TEnumerator>,
@@ -60,8 +71,8 @@ public static partial class VeloExtensions
         SelectMany<T, TResult, TSource, TEnumerator>(
             this VeloSequence<T, TSource, TEnumerator> source,
             Func<T, int, IEnumerable<TResult>> collectionSelector)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new IndexedSelectManySource<T, TResult, TResult, TSource, TEnumerator>(
             source.Source, collectionSelector, static (_, item) => item));
 
@@ -71,8 +82,8 @@ public static partial class VeloExtensions
             this VeloSequence<T, TSource, TEnumerator> source,
             Func<T, int, IEnumerable<TCollection>> collectionSelector,
             Func<T, TCollection, TResult> resultSelector)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new IndexedSelectManySource<T, TCollection, TResult, TSource, TEnumerator>(source.Source, collectionSelector, resultSelector));
 
     public static VeloSequence<T, ExceptSource<T, TSource, TEnumerator>, ExceptEnumerator<T, TEnumerator>>
@@ -80,8 +91,8 @@ public static partial class VeloExtensions
             this VeloSequence<T, TSource, TEnumerator> source,
             IEnumerable<T> second,
             IEqualityComparer<T>? comparer = null)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new ExceptSource<T, TSource, TEnumerator>(source.Source, second, comparer));
 
     public static VeloSequence<T, IntersectSource<T, TSource, TEnumerator>, IntersectEnumerator<T, TEnumerator>>
@@ -89,8 +100,8 @@ public static partial class VeloExtensions
             this VeloSequence<T, TSource, TEnumerator> source,
             IEnumerable<T> second,
             IEqualityComparer<T>? comparer = null)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new IntersectSource<T, TSource, TEnumerator>(source.Source, second, comparer));
 
     public static VeloSequence<T, DistinctSource<T, ConcatSource<T, TSource, TEnumerator, EnumerableSource<T>, EnumerableEnumerator<T>>,
@@ -100,8 +111,8 @@ public static partial class VeloExtensions
             this VeloSequence<T, TSource, TEnumerator> source,
             IEnumerable<T> second,
             IEqualityComparer<T>? comparer = null)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => source.Concat(second).Distinct(comparer);
 
     public static VeloSequence<T, ExceptBySource<T, TKey, TSource, TEnumerator>, ExceptByEnumerator<T, TKey, TEnumerator>>
@@ -110,8 +121,8 @@ public static partial class VeloExtensions
             IEnumerable<TKey> second,
             Func<T, TKey> keySelector,
             IEqualityComparer<TKey>? comparer = null)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new ExceptBySource<T, TKey, TSource, TEnumerator>(source.Source, second, keySelector, comparer));
 
     public static VeloSequence<T, IntersectBySource<T, TKey, TSource, TEnumerator>, IntersectByEnumerator<T, TKey, TEnumerator>>
@@ -120,8 +131,8 @@ public static partial class VeloExtensions
             IEnumerable<TKey> second,
             Func<T, TKey> keySelector,
             IEqualityComparer<TKey>? comparer = null)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new IntersectBySource<T, TKey, TSource, TEnumerator>(source.Source, second, keySelector, comparer));
 
     public static VeloSequence<T,
@@ -133,8 +144,8 @@ public static partial class VeloExtensions
             IEnumerable<T> second,
             Func<T, TKey> keySelector,
             IEqualityComparer<TKey>? comparer = null)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => source.Concat(second).DistinctBy(keySelector, comparer);
 
     public static VeloSequence<T, DistinctBySource<T, TKey, TSource, TEnumerator>, DistinctByEnumerator<T, TKey, TEnumerator>>
@@ -142,20 +153,20 @@ public static partial class VeloExtensions
             this VeloSequence<T, TSource, TEnumerator> source,
             Func<T, TKey> keySelector,
             IEqualityComparer<TKey>? comparer = null)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new DistinctBySource<T, TKey, TSource, TEnumerator>(source.Source, keySelector, comparer));
 
     public static VeloSequence<T, SkipLastSource<T, TSource, TEnumerator>, SkipLastEnumerator<T, TEnumerator>>
         SkipLast<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, int count)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new SkipLastSource<T, TSource, TEnumerator>(source.Source, count));
 
     public static VeloSequence<T, TakeLastSource<T, TSource, TEnumerator>, TakeLastEnumerator<T, TEnumerator>>
         TakeLast<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, int count)
-        where TSource : struct, IVeloSource<T, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<T>
+            where TSource : struct, IVeloSource<T, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<T>
         => new(new TakeLastSource<T, TSource, TEnumerator>(source.Source, count));
 
     public static VeloSequence<T,
@@ -165,10 +176,10 @@ public static partial class VeloExtensions
             this VeloSequence<T, TFirstSource, TFirstEnumerator> first,
             VeloSequence<T, TSecondSource, TSecondEnumerator> second,
             IEqualityComparer<T>? comparer = null)
-        where TFirstSource : struct, IVeloSource<T, TFirstEnumerator>
-        where TFirstEnumerator : struct, IVeloEnumerator<T>
-        where TSecondSource : struct, IVeloSource<T, TSecondEnumerator>
-        where TSecondEnumerator : struct, IVeloEnumerator<T>
+            where TFirstSource : struct, IVeloSource<T, TFirstEnumerator>
+            where TFirstEnumerator : struct, IVeloEnumerator<T>
+            where TSecondSource : struct, IVeloSource<T, TSecondEnumerator>
+            where TSecondEnumerator : struct, IVeloEnumerator<T>
         => first.Concat(second).Distinct(comparer);
 
     public static VeloSequence<(TFirst First, TSecond Second),
@@ -176,10 +187,10 @@ public static partial class VeloExtensions
         ZipEnumerator<TFirst, TSecond, (TFirst First, TSecond Second), TFirstEnumerator, TSecondEnumerator, ZipDelegateSelector<TFirst, TSecond, (TFirst First, TSecond Second)>>> Zip<TFirst, TSecond, TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator>(
             this VeloSequence<TFirst, TFirstSource, TFirstEnumerator> first,
             VeloSequence<TSecond, TSecondSource, TSecondEnumerator> second)
-        where TFirstSource : struct, IVeloSource<TFirst, TFirstEnumerator>
-        where TFirstEnumerator : struct, IVeloEnumerator<TFirst>
-        where TSecondSource : struct, IVeloSource<TSecond, TSecondEnumerator>
-        where TSecondEnumerator : struct, IVeloEnumerator<TSecond>
+            where TFirstSource : struct, IVeloSource<TFirst, TFirstEnumerator>
+            where TFirstEnumerator : struct, IVeloEnumerator<TFirst>
+            where TSecondSource : struct, IVeloSource<TSecond, TSecondEnumerator>
+            where TSecondEnumerator : struct, IVeloEnumerator<TSecond>
         => first.Zip(second, static (left, right) => (left, right));
 
     public static VeloSequence<TResult,
@@ -193,16 +204,38 @@ public static partial class VeloExtensions
         where TFirstEnumerator : struct, IVeloEnumerator<TFirst>
     {
         ArgumentNullException.ThrowIfNull(second);
+
         return first.Zip(second.AsVelo(), resultSelector);
     }
 
-    public static VeloSequence<(TFirst First, TSecond Second),
-        ZipSource<TFirst, TSecond, (TFirst First, TSecond Second), TFirstSource, TFirstEnumerator, EnumerableSource<TSecond>, EnumerableEnumerator<TSecond>, ZipDelegateSelector<TFirst, TSecond, (TFirst First, TSecond Second)>>,
-        ZipEnumerator<TFirst, TSecond, (TFirst First, TSecond Second), TFirstEnumerator, EnumerableEnumerator<TSecond>, ZipDelegateSelector<TFirst, TSecond, (TFirst First, TSecond Second)>>> Zip<TFirst, TSecond, TFirstSource, TFirstEnumerator>(
+    public static VeloSequence
+        <
+        (TFirst First, TSecond Second),
+        ZipSource
+        <
+            TFirst,
+            TSecond,
+            (TFirst First, TSecond Second),
+            TFirstSource,
+            TFirstEnumerator,
+            EnumerableSource<TSecond>,
+            EnumerableEnumerator<TSecond>,
+            ZipDelegateSelector<TFirst, TSecond, (TFirst First, TSecond Second)>
+        >,
+        ZipEnumerator
+        <
+            TFirst,
+            TSecond,
+            (TFirst First, TSecond Second),
+            TFirstEnumerator,
+            EnumerableEnumerator<TSecond>,
+            ZipDelegateSelector<TFirst, TSecond, (TFirst First, TSecond Second)>>
+        >
+        Zip<TFirst, TSecond, TFirstSource, TFirstEnumerator>(
             this VeloSequence<TFirst, TFirstSource, TFirstEnumerator> first,
             IEnumerable<TSecond> second)
-        where TFirstSource : struct, IVeloSource<TFirst, TFirstEnumerator>
-        where TFirstEnumerator : struct, IVeloEnumerator<TFirst>
+            where TFirstSource : struct, IVeloSource<TFirst, TFirstEnumerator>
+            where TFirstEnumerator : struct, IVeloEnumerator<TFirst>
         => first.Zip(second, static (left, right) => (left, right));
 
     public static T ElementAt<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, Index index)
@@ -210,18 +243,26 @@ public static partial class VeloExtensions
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         int offset;
+
         if (!index.IsFromEnd)
+        {
             offset = index.Value;
+        }
         else if (source.Info.ExactCount is int exactCount)
+        {
             offset = index.GetOffset(exactCount);
+        }
         else
         {
             T[] items = source.ToArray();
             offset = index.GetOffset(items.Length);
+
             if ((uint)offset >= (uint)items.Length)
                 throw new ArgumentOutOfRangeException(nameof(index));
+
             return items[offset];
         }
+
         return source.ElementAt(offset);
     }
 
@@ -233,16 +274,23 @@ public static partial class VeloExtensions
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         int offset;
+
         if (!index.IsFromEnd)
+        {
             offset = index.Value;
+        }
         else if (source.Info.ExactCount is int exactCount)
+        {
             offset = index.GetOffset(exactCount);
+        }
         else
         {
             T[] items = source.ToArray();
             offset = index.GetOffset(items.Length);
+
             return (uint)offset < (uint)items.Length ? items[offset] : defaultValue;
         }
+
         return source.ElementAtOrDefault(offset, defaultValue);
     }
 }

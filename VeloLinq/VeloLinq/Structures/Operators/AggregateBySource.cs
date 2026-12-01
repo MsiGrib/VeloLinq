@@ -3,10 +3,6 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
-/// <summary>
-/// Deferred, insertion-order-preserving aggregation grouped by key. Only one accumulator
-/// is stored per distinct key; unlike GroupBy this does not retain source elements.
-/// </summary>
 public readonly struct AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>
     : IVeloSource<KeyValuePair<TKey, TAccumulate>, AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>>
     where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
@@ -24,8 +20,14 @@ public readonly struct AggregateBySource<TSourceItem, TKey, TAccumulate, TSource
         {
             SequenceInfo info = _source.Info;
             bool empty = info.IsKnownEmpty || info.ExactCount == 0;
-            return new SequenceInfo(empty ? 0 : null, info.UpperBound ?? info.ExactCount,
-                false, empty, false);
+
+            return new SequenceInfo(
+                empty ? 0 : null,
+                info.UpperBound ?? info.ExactCount,
+                false,
+                empty,
+                false
+            );
         }
     }
 
@@ -61,7 +63,7 @@ public struct AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>
     : IVeloEnumerator<KeyValuePair<TKey, TAccumulate>>
     where TEnumerator : struct, IVeloEnumerator<TSourceItem>
 {
-    private TEnumerator _source;
+    private readonly TEnumerator _source;
     private readonly Func<TSourceItem, TKey> _keySelector;
     private readonly Func<TKey, TAccumulate> _seedSelector;
     private readonly Func<TAccumulate, TSourceItem, TAccumulate> _accumulator;
@@ -108,8 +110,9 @@ public struct AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>
             return;
 
         _initialized = true;
-        Dictionary<KeyWrapper<TKey>, int> indexes = new(new KeyWrapperComparer<TKey>(_comparer));
-        List<KeyValuePair<TKey, TAccumulate>> results = new();
+        Dictionary<KeyWrapper<TKey>, int> indexes = [with(new KeyWrapperComparer<TKey>(_comparer))];
+        List<KeyValuePair<TKey, TAccumulate>> results = [];
+
         try
         {
             while (_source.MoveNext())
@@ -117,6 +120,7 @@ public struct AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>
                 TSourceItem item = _source.Current;
                 TKey key = _keySelector(item);
                 KeyWrapper<TKey> wrapped = new(key);
+
                 if (indexes.TryGetValue(wrapped, out int index))
                 {
                     KeyValuePair<TKey, TAccumulate> current = results[index];

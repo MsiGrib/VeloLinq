@@ -6,21 +6,26 @@ namespace VeloLinq.Extensions;
 
 public static partial class VeloExtensions
 {
-    /// <summary>Returns the frequency of each key in first-seen order.</summary>
-    public static VeloSequence<KeyValuePair<TKey, int>,
+    public static
+        VeloSequence<KeyValuePair<TKey, int>,
         AggregateBySource<TSourceItem, TKey, int, TSource, TEnumerator>,
         AggregateByEnumerator<TSourceItem, TKey, int, TEnumerator>>
         CountBy<TSourceItem, TKey, TSource, TEnumerator>(
             this VeloSequence<TSourceItem, TSource, TEnumerator> source,
             Func<TSourceItem, TKey> keySelector,
             IEqualityComparer<TKey>? keyComparer = null)
-        where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<TSourceItem>
-        => new(new AggregateBySource<TSourceItem, TKey, int, TSource, TEnumerator>(
-            source.Source, keySelector, static _ => 0, static (count, _) => checked(count + 1), keyComparer));
+            where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<TSourceItem>
+        => new(
+            new AggregateBySource<TSourceItem, TKey, int, TSource, TEnumerator>(
+                source.Source,
+                keySelector,
+                static _ => 0,
+                static (count, _) => checked(count + 1),
+                keyComparer));
 
-    /// <summary>Aggregates values by key using a key-specific seed factory.</summary>
-    public static VeloSequence<KeyValuePair<TKey, TAccumulate>,
+    public static
+        VeloSequence<KeyValuePair<TKey, TAccumulate>,
         AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>,
         AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>>
         AggregateBy<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>(
@@ -29,13 +34,18 @@ public static partial class VeloExtensions
             Func<TKey, TAccumulate> seedSelector,
             Func<TAccumulate, TSourceItem, TAccumulate> func,
             IEqualityComparer<TKey>? keyComparer = null)
-        where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<TSourceItem>
-        => new(new AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>(
-            source.Source, keySelector, seedSelector, func, keyComparer));
+            where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<TSourceItem>
+        => new(
+            new AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>(
+                source.Source,
+                keySelector,
+                seedSelector,
+                func,
+                keyComparer));
 
-    /// <summary>Aggregates values by key using the same initial seed value for each new key.</summary>
-    public static VeloSequence<KeyValuePair<TKey, TAccumulate>,
+    public static
+        VeloSequence<KeyValuePair<TKey, TAccumulate>,
         AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>,
         AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>>
         AggregateBy<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>(
@@ -44,8 +54,13 @@ public static partial class VeloExtensions
             TAccumulate seed,
             Func<TAccumulate, TSourceItem, TAccumulate> func,
             IEqualityComparer<TKey>? keyComparer = null)
-        where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
-        where TEnumerator : struct, IVeloEnumerator<TSourceItem>
-        => new(new AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>(
-            source.Source, keySelector, _ => seed, func, keyComparer));
+            where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
+            where TEnumerator : struct, IVeloEnumerator<TSourceItem>
+        => new(
+            new AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>(
+                source.Source,
+                keySelector,
+                _ => seed,
+                func,
+                keyComparer));
 }

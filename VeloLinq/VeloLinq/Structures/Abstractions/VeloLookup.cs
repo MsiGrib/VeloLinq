@@ -1,3 +1,5 @@
+using System.Collections;
+
 namespace VeloLinq.Structures.Abstractions;
 
 internal readonly struct KeyWrapper<TKey>
@@ -21,7 +23,7 @@ internal sealed class KeyWrapperComparer<TKey> : IEqualityComparer<KeyWrapper<TK
 
 internal sealed class VeloGrouping<TKey, TElement> : IGrouping<TKey, TElement>, ICollection<TElement>
 {
-    private readonly List<TElement> _items = new();
+    private readonly List<TElement> _items = [];
     public TKey Key { get; }
     public int Count => _items.Count;
     public bool IsReadOnly => true;
@@ -35,18 +37,34 @@ internal sealed class VeloGrouping<TKey, TElement> : IGrouping<TKey, TElement>, 
     void ICollection<TElement>.Clear() => throw new NotSupportedException();
     bool ICollection<TElement>.Remove(TElement item) => throw new NotSupportedException();
     public IEnumerator<TElement> GetEnumerator() => _items.GetEnumerator();
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
+}
+
+internal sealed class VeloGroupJoinGrouping<TOuter, TInner> : IGrouping<TOuter, TInner>
+{
+    private readonly IEnumerable<TInner> _elements;
+
+    public TOuter Key { get; }
+
+    internal VeloGroupJoinGrouping(TOuter key, IEnumerable<TInner> elements)
+    {
+        Key = key;
+        _elements = elements;
+    }
+
+    public IEnumerator<TInner> GetEnumerator() => _elements.GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }
 
 internal sealed class LookupCache<TKey, TElement>
 {
     private readonly Dictionary<KeyWrapper<TKey>, VeloGrouping<TKey, TElement>> _map;
-    private readonly List<VeloGrouping<TKey, TElement>> _groups = new();
+    private readonly List<VeloGrouping<TKey, TElement>> _groups = [];
 
     internal IReadOnlyList<VeloGrouping<TKey, TElement>> Groups => _groups;
 
     internal LookupCache(IEqualityComparer<TKey>? comparer)
-        => _map = new Dictionary<KeyWrapper<TKey>, VeloGrouping<TKey, TElement>>(new KeyWrapperComparer<TKey>(comparer));
+        => _map = [with(new KeyWrapperComparer<TKey>(comparer))];
 
     internal void Add(TKey key, TElement value)
     {
@@ -78,5 +96,5 @@ internal sealed class VeloLookup<TKey, TElement> : ILookup<TKey, TElement>
         foreach (VeloGrouping<TKey, TElement> group in _cache.Groups)
             yield return group;
     }
-    System.Collections.IEnumerator System.Collections.IEnumerable.GetEnumerator() => GetEnumerator();
+    IEnumerator IEnumerable.GetEnumerator() => GetEnumerator();
 }

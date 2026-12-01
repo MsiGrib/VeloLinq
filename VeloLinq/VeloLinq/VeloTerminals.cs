@@ -35,8 +35,25 @@ internal static partial class VeloTerminals
         where T : INumber<T>
         where TEnumerator : IVeloEnumerator<T>, allows ref struct
     {
-        T sum = T.Zero;
+        // Enumerable.Sum(float) accumulates in double and converts to float once at the end.
+        // Keep the generic fast path for all other numeric types.
+        if (typeof(T) == typeof(float))
+        {
+            double floatingSum = 0;
+            try
+            {
+                while (enumerator.MoveNext())
+                    floatingSum += double.CreateChecked(enumerator.Current);
+            }
+            finally
+            {
+                enumerator.Dispose();
+            }
 
+            return T.CreateTruncating(floatingSum);
+        }
+
+        T sum = T.Zero;
         try
         {
             while (enumerator.MoveNext())
@@ -459,7 +476,7 @@ internal static partial class VeloTerminals
         where TEnumerator : IVeloEnumerator<int>, allows ref struct
     {
         long sum = 0;
-        int count = 0;
+        long count = 0;
         try
         {
             while (enumerator.MoveNext())
@@ -481,13 +498,13 @@ internal static partial class VeloTerminals
     internal static double AverageLong<TEnumerator>(ref TEnumerator enumerator)
         where TEnumerator : IVeloEnumerator<long>, allows ref struct
     {
-        double sum = 0;
-        int count = 0;
+        long sum = 0;
+        long count = 0;
         try
         {
             while (enumerator.MoveNext())
             {
-                sum += enumerator.Current;
+                sum = checked(sum + enumerator.Current);
                 count = checked(count + 1);
             }
         }
@@ -498,14 +515,14 @@ internal static partial class VeloTerminals
 
         if (count == 0)
             throw new InvalidOperationException("Sequence contains no elements.");
-        return sum / count;
+        return (double)sum / count;
     }
 
     internal static float AverageFloat<TEnumerator>(ref TEnumerator enumerator)
         where TEnumerator : IVeloEnumerator<float>, allows ref struct
     {
         double sum = 0;
-        int count = 0;
+        long count = 0;
         try
         {
             while (enumerator.MoveNext())
@@ -528,7 +545,7 @@ internal static partial class VeloTerminals
         where TEnumerator : IVeloEnumerator<double>, allows ref struct
     {
         double sum = 0;
-        int count = 0;
+        long count = 0;
         try
         {
             while (enumerator.MoveNext())
@@ -551,7 +568,7 @@ internal static partial class VeloTerminals
         where TEnumerator : IVeloEnumerator<decimal>, allows ref struct
     {
         decimal sum = 0;
-        int count = 0;
+        long count = 0;
         try
         {
             while (enumerator.MoveNext())
