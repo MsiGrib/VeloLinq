@@ -7,11 +7,11 @@
         <Optimize>true</Optimize>
         <IsPackable>true</IsPackable>
         <PackageId>VeloLinq</PackageId>
-        <Version>0.1.0</Version>
+        <Version>0.1.1</Version>
         <Authors>Maksim MsiGrib</Authors>
         <Copyright>Copyright (c) 2026 Maksim MsiGrib</Copyright>
         <Description>High-performance, low-allocation LINQ to Objects library for .NET 11 built on value-type sequences, struct enumerators, and structural metadata.</Description>
-        <PackageTags>linq;linq-to-objects;performance;zero-allocation;value-type;span;dotnet11</PackageTags>
+        <PackageTags>linq;linq-to-objects;performance;zero-allocation;low-allocation;value-type;struct;dotnet11;csharp;collections;enumerable</PackageTags>
         <PackageLicenseExpression>MIT</PackageLicenseExpression>
         <PackageProjectUrl>https://github.com/MsiGrib/VeloLinq</PackageProjectUrl>
         <RepositoryUrl>https://github.com/MsiGrib/VeloLinq.git</RepositoryUrl>
@@ -27,7 +27,7 @@
     </PropertyGroup>
 
     <ItemGroup>
-        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+        <None Include="README.md" Pack="true" PackagePath="\" />
         <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
     </ItemGroup>
 
