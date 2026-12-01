@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Materialization;
@@ -6,9 +7,9 @@ namespace VeloLinq.Benchmark.Benchmarks.Materialization;
 [MemoryDiagnoser]
 public class ExtendedMaterializationBenchmarks
 {
-    private int[] _data = Array.Empty<int>();
+    private int[] _data = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]
@@ -28,7 +29,9 @@ public class ExtendedMaterializationBenchmarks
             || !VeloSequenceEqual()
             || systemDictionary.Count != veloDictionary.Count
             || systemDictionary.Any(pair => !veloDictionary.TryGetValue(pair.Key, out int value) || value != pair.Value))
+        {
             throw new InvalidOperationException("Materialization benchmark implementations returned different results.");
+        }
     }
 
     [Benchmark(Baseline = true)]

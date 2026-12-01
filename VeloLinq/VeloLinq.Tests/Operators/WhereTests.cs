@@ -1,4 +1,4 @@
-﻿using VeloLinq.Extensions;
+using VeloLinq.Extensions;
 using VeloLinq.Tests.Shared;
 
 namespace VeloLinq.Tests.Operators;
@@ -13,7 +13,7 @@ public class WhereTests
             .Where(new IsEven())
             .ToArray();
 
-        Assert.Equal(new[] { 2, 4, 6 }, result);
+        Assert.Equal([2, 4, 6], result);
     }
 
     [Fact]
@@ -24,7 +24,7 @@ public class WhereTests
             .Where(static value => value > 3)
             .ToArray();
 
-        Assert.Equal(new[] { 4, 5, 6 }, result);
+        Assert.Equal([4, 5, 6], result);
     }
 
     [Fact]

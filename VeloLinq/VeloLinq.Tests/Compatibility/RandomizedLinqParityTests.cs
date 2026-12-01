@@ -14,21 +14,21 @@ public sealed class RandomizedLinqParityTests
     [InlineData(8675309)]
     public void Randomized_basic_pipeline_operators_match_system_linq(int seed)
     {
-        var random = new Random(seed);
-        for (var iteration = 0; iteration < 250; iteration++)
+        Random random = new(seed);
+        for (int iteration = 0; iteration < 250; iteration++)
         {
-            var data = Enumerable.Range(0, random.Next(0, 80))
+            int[] data = Enumerable.Range(0, random.Next(0, 80))
                 .Select(_ => random.Next(-30, 31)).ToArray();
-            var skip = random.Next(0, 100);
-            var take = random.Next(0, 100);
+            int skip = random.Next(0, 100);
+            int take = random.Next(0, 100);
 
-            var expected = data.Where(x => x % 3 != 0)
+            int[] expected = data.Where(x => x % 3 != 0)
                 .Select(x => x * 2 - 1)
                 .Skip(skip).Take(take)
-                .Concat(new[] { seed, iteration })
+                .Concat([seed, iteration])
                 .Distinct().Reverse().ToArray();
 
-            var actual = data.AsVelo().Where(x => x % 3 != 0)
+            int[] actual = data.AsVelo().Where(x => x % 3 != 0)
                 .Select(x => x * 2 - 1)
                 .Skip(skip).Take(take)
                 .Concat(new[] { seed, iteration }.AsVelo())
@@ -45,28 +45,28 @@ public sealed class RandomizedLinqParityTests
     [InlineData(123456)]
     public void Randomized_ordering_and_grouping_match_system_linq(int seed)
     {
-        var random = new Random(seed);
-        for (var iteration = 0; iteration < 150; iteration++)
+        Random random = new(seed);
+        for (int iteration = 0; iteration < 150; iteration++)
         {
-            var data = Enumerable.Range(0, random.Next(0, 100))
+            (int Group, int Value)[] data = Enumerable.Range(0, random.Next(0, 100))
                 .Select(_ => (Group: random.Next(0, 8), Value: random.Next(-100, 100)))
                 .ToArray();
 
-            var expectedOrder = data.OrderBy(x => x.Group).ThenByDescending(x => x.Value).ToArray();
-            var actualOrder = data.AsVelo().OrderBy(x => x.Group).ThenByDescending(x => x.Value).ToArray();
+            (int Group, int Value)[] expectedOrder = data.OrderBy(x => x.Group).ThenByDescending(x => x.Value).ToArray();
+            (int Group, int Value)[] actualOrder = data.AsVelo().OrderBy(x => x.Group).ThenByDescending(x => x.Value).ToArray();
             Assert.Equal(expectedOrder, actualOrder);
 
-            var expectedGroups = data.GroupBy(x => x.Group)
+            (int Key, int[] Values)[] expectedGroups = data.GroupBy(x => x.Group)
                 .OrderBy(g => g.Key)
-                .Select(g => (Key: g.Key, Values: g.Select(x => x.Value).Order().ToArray())).ToArray();
-            var actualGroups = data.AsVelo().GroupBy(x => x.Group)
+                .Select(g => (g.Key, Values: g.Select(x => x.Value).Order().ToArray())).ToArray();
+            (int Key, int[] Values)[] actualGroups = data.AsVelo().GroupBy(x => x.Group)
                 .OrderBy(g => g.Key)
-                .Select(g => (Key: g.Key, Values: g.Select(x => x.Value).Order().ToArray())).ToArray();
+                .Select(g => (g.Key, Values: g.Select(x => x.Value).Order().ToArray())).ToArray();
 
             // ValueTuple equality compares its array field by reference. Compare the
             // group key and the contents of each projected array independently.
             Assert.Equal(expectedGroups.Length, actualGroups.Length);
-            for (var groupIndex = 0; groupIndex < expectedGroups.Length; groupIndex++)
+            for (int groupIndex = 0; groupIndex < expectedGroups.Length; groupIndex++)
             {
                 Assert.Equal(expectedGroups[groupIndex].Key, actualGroups[groupIndex].Key);
                 Assert.Equal(expectedGroups[groupIndex].Values, actualGroups[groupIndex].Values);
@@ -80,11 +80,11 @@ public sealed class RandomizedLinqParityTests
     [InlineData(2025)]
     public void Randomized_set_operators_match_system_linq(int seed)
     {
-        var random = new Random(seed);
-        for (var iteration = 0; iteration < 200; iteration++)
+        Random random = new(seed);
+        for (int iteration = 0; iteration < 200; iteration++)
         {
-            var left = Enumerable.Range(0, random.Next(0, 60)).Select(_ => random.Next(-15, 16)).ToArray();
-            var right = Enumerable.Range(0, random.Next(0, 60)).Select(_ => random.Next(-15, 16)).ToArray();
+            int[] left = Enumerable.Range(0, random.Next(0, 60)).Select(_ => random.Next(-15, 16)).ToArray();
+            int[] right = Enumerable.Range(0, random.Next(0, 60)).Select(_ => random.Next(-15, 16)).ToArray();
 
             Assert.Equal(left.Union(right), left.AsVelo().Union(right.AsVelo()).ToArray());
             Assert.Equal(left.Intersect(right), left.AsVelo().Intersect(right).ToArray());
@@ -122,12 +122,12 @@ public sealed class RandomizedLinqParityTests
         Assert.Equal(Enumerable.Any(values, x => x == 5), values.AsVelo().Any(x => x == 5));
         Assert.Equal(Enumerable.Count(values, x => x % 2 == 0), values.AsVelo().Count(x => x % 2 == 0));
 
-        var systemFirstError = Record.Exception(() => Enumerable.First(Array.Empty<int>()));
-        var veloFirstError = Record.Exception(() => Array.Empty<int>().AsVelo().First());
+        Exception systemFirstError = Record.Exception(() => Enumerable.First(Array.Empty<int>()));
+        Exception veloFirstError = Record.Exception(() => Array.Empty<int>().AsVelo().First());
         Assert.Equal(systemFirstError?.GetType(), veloFirstError?.GetType());
 
-        var systemSingleError = Record.Exception(() => Enumerable.Single(Array.Empty<int>()));
-        var veloSingleError = Record.Exception(() => Array.Empty<int>().AsVelo().Single());
+        Exception systemSingleError = Record.Exception(() => Enumerable.Single(Array.Empty<int>()));
+        Exception veloSingleError = Record.Exception(() => Array.Empty<int>().AsVelo().Single());
         Assert.Equal(systemSingleError?.GetType(), veloSingleError?.GetType());
     }
 

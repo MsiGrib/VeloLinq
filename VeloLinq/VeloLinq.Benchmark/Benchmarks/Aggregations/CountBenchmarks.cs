@@ -7,9 +7,9 @@ namespace VeloLinq.Benchmark.Benchmarks.Aggregations;
 [MemoryDiagnoser]
 public class CountBenchmarks
 {
-    private int[] _data = Array.Empty<int>();
+    private int[] _data = [];
 
-    [Params(10, 100, 1_000, 10_000, 100_000, 1_000_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.ExtendedSizes))]
     public int N { get; set; }
 
     [GlobalSetup]

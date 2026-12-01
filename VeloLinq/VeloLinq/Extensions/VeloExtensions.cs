@@ -25,6 +25,14 @@ public static partial class VeloExtensions
     public static VeloSpanSequence<T, SpanSource<T>, SpanEnumerator<T>> AsVelo<T>(this ReadOnlySpan<T> source)
         => new(new SpanSource<T>(source));
 
+    public static VeloSequence<object?, NonGenericEnumerableSource, NonGenericEnumerableEnumerator> AsVelo(
+        this System.Collections.IEnumerable source)
+    {
+        ArgumentNullException.ThrowIfNull(source);
+
+        return new(new NonGenericEnumerableSource(source));
+    }
+
     public static
         VeloSequence<T, WhereSource<T, TSource, TEnumerator, TPredicate>, WhereEnumerator<T, TEnumerator, TPredicate>>
         Where<T, TSource, TEnumerator, TPredicate>(

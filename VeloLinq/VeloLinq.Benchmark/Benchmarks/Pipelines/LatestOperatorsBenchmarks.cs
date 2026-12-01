@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 using VeloLinq.Structures.Sources;
 
@@ -7,11 +8,11 @@ namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
 [MemoryDiagnoser]
 public class LatestOperatorsBenchmarks
 {
-    private int[] _first = Array.Empty<int>();
-    private int[] _second = Array.Empty<int>();
-    private int[] _third = Array.Empty<int>();
+    private int[] _first = [];
+    private int[] _second = [];
+    private int[] _third = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]
@@ -34,7 +35,9 @@ public class LatestOperatorsBenchmarks
             || SystemInfiniteSequence() != VeloInfiniteSequence()
             || SystemZipThree() != VeloZipThree()
             || !SystemTakeRange().SequenceEqual(VeloTakeRange()))
+        {
             throw new InvalidOperationException("The modern LINQ benchmark implementations returned different results.");
+        }
     }
 
     [Benchmark(Baseline = true)]
@@ -131,8 +134,7 @@ public class LatestOperatorsBenchmarks
     [Benchmark]
     public long VeloZipThree()
     {
-        Func<int, int, int, long> resultSelector =
-            static (a, b, c) => (long)a + b + c;
+        static long resultSelector(int a, int b, int c) => (long)a + b + c;
 
         return VeloExtensions.Zip<
             int, int, int, long,
@@ -142,7 +144,7 @@ public class LatestOperatorsBenchmarks
                 _first.AsVelo(),
                 _second.AsVelo(),
                 _third.AsVelo(),
-                resultSelector)
+resultSelector)
             .Sum();
     }
 

@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
@@ -17,10 +18,10 @@ public class SpanSequenceBenchmarks
     private Func<int, bool> _lastPredicate = null!;
     private Func<int, bool> _anyPredicate = null!;
 
-    private int[] _values = Array.Empty<int>();
-    private long[] _longValues = Array.Empty<long>();
+    private int[] _values = [];
+    private long[] _longValues = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]
@@ -77,7 +78,9 @@ public class SpanSequenceBenchmarks
     {
         if (expected.Count != actual.Count
             || expected.Any(pair => !actual.TryGetValue(pair.Key, out int value) || value != pair.Value))
+        {
             throw new InvalidOperationException("System.Linq and VeloLinq returned different dictionaries.");
+        }
     }
 
     [Benchmark(Baseline = true), BenchmarkCategory("Span.Where.ToArray")]

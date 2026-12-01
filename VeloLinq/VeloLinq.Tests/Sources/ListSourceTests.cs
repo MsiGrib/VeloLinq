@@ -1,4 +1,6 @@
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Sources;
 
 namespace VeloLinq.Tests.Sources;
 
@@ -26,7 +28,7 @@ public class ListSourceTests
     public void ListSourceSupportsNewTerminalsAndOperators()
     {
         List<int> values = [2, 4, 6, 8];
-        var sequence = values.AsVelo();
+        VeloSequence<int, ListSource<int>, ListEnumerator<int>> sequence = values.AsVelo();
 
         Assert.True(sequence.Any());
         Assert.Equal(8, sequence.Last());

@@ -118,11 +118,11 @@ public static partial class VeloExtensions
             IEqualityComparer<TKey>? comparer = null)
             where TOuterSource : struct, IVeloSource<TOuter, TOuterEnumerator>
             where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
-        {
-            ArgumentNullException.ThrowIfNull(inner);
+    {
+        ArgumentNullException.ThrowIfNull(inner);
 
-            return outer.Join(inner.AsVelo(), outerKeySelector, innerKeySelector, resultSelector, comparer);
-        }
+        return outer.Join(inner.AsVelo(), outerKeySelector, innerKeySelector, resultSelector, comparer);
+    }
 
     public static VeloSequence<(TOuter Outer, TInner Inner),
         JoinSource<TOuter, TInner, TKey, (TOuter Outer, TInner Inner), TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>,

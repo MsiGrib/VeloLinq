@@ -1,4 +1,4 @@
-﻿using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Interfaces;
 

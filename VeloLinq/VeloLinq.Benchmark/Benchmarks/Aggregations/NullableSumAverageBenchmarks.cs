@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Aggregations;
@@ -9,16 +10,16 @@ namespace VeloLinq.Benchmark.Benchmarks.Aggregations;
 [CategoriesColumn]
 public class NullableSumAverageBenchmarks
 {
-    private int?[] _int32 = Array.Empty<int?>();
-    private long?[] _int64 = Array.Empty<long?>();
-    private float?[] _single = Array.Empty<float?>();
-    private double?[] _double = Array.Empty<double?>();
-    private decimal?[] _decimal = Array.Empty<decimal?>();
-    private NullableRow[] _rows = Array.Empty<NullableRow>();
+    private int?[] _int32 = [];
+    private long?[] _int64 = [];
+    private float?[] _single = [];
+    private double?[] _double = [];
+    private decimal?[] _decimal = [];
+    private NullableRow[] _rows = [];
 
     private readonly record struct NullableRow(int? Int32, long? Int64, float? Single, double? Double, decimal? Decimal);
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]

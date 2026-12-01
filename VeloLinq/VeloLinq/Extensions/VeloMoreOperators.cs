@@ -23,15 +23,6 @@ public static partial class VeloExtensions
         return new VeloSequence<T, EnumerableSource<T>, EnumerableEnumerator<T>>(new EnumerableSource<T>(source));
     }
 
-    public static VeloSequence<object?, EnumerableSource<object?>, EnumerableEnumerator<object?>> AsVelo(
-        this System.Collections.IEnumerable source)
-    {
-        ArgumentNullException.ThrowIfNull(source);
-        IEnumerable<object?> typed = Enumerable.Cast<object?>(source);
-
-        return new VeloSequence<object?, EnumerableSource<object?>, EnumerableEnumerator<object?>>(new EnumerableSource<object?>(typed));
-    }
-
     public static VeloSequence<T, ConcatSource<T, TFirstSource, TFirstEnumerator, EnumerableSource<T>, EnumerableEnumerator<T>>,
         ConcatEnumerator<T, TFirstEnumerator, EnumerableSource<T>, EnumerableEnumerator<T>>>
         Concat<T, TFirstSource, TFirstEnumerator>(

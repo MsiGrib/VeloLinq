@@ -1,4 +1,6 @@
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Sources;
 
 namespace VeloLinq.Tests.Aggregations;
 
@@ -92,7 +94,7 @@ public class ExtendedTerminalTests
     public void SpanSupportsAddedTerminals()
     {
         ReadOnlySpan<int> values = [1, 2, 3];
-        var sequence = values.AsVelo();
+        VeloSpanSequence<int, SpanSource<int>, SpanEnumerator<int>> sequence = values.AsVelo();
         Assert.Equal(3L, sequence.LongCount());
         Assert.Equal(2, values.Slice(1, 1).AsVelo().SingleOrDefault(2));
         Assert.Equal(16, sequence.Aggregate(10, static (sum, value) => sum + value));
@@ -110,7 +112,7 @@ public class ExtendedTerminalTests
         var expectedDictionary = new Dictionary<int, int> { [1] = 10, [2] = 20, [3] = 30 };
         var actualDictionary = sequence.ToDictionary(static value => value, static value => value * 10);
         Assert.Equal(expectedDictionary.OrderBy(static pair => pair.Key), actualDictionary.OrderBy(static pair => pair.Key));
-        Assert.True(sequence.SequenceEqual(new[] { 1, 2, 3 }));
+        Assert.True(sequence.SequenceEqual([1, 2, 3]));
         Assert.Equal(1, sequence.MinBy(static value => value));
         Assert.Equal(3, sequence.MaxBy(static value => value));
     }

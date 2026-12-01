@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
@@ -6,10 +7,10 @@ namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
 [MemoryDiagnoser]
 public class OrderingGroupingJoinBenchmarks
 {
-    private int[] _outer = Array.Empty<int>();
-    private int[] _inner = Array.Empty<int>();
+    private int[] _outer = [];
+    private int[] _inner = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]
@@ -22,7 +23,9 @@ public class OrderingGroupingJoinBenchmarks
             || SystemJoin() != VeloJoin()
             || SystemJoinTuple() != VeloJoinTuple()
             || SystemGroupJoin() != VeloGroupJoin())
+        {
             throw new InvalidOperationException("Ordering/grouping/join benchmark implementations returned different results.");
+        }
     }
 
     [Benchmark(Baseline = true)]

@@ -1,4 +1,6 @@
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Sources;
 
 namespace VeloLinq.Tests.Operators;
 
@@ -23,11 +25,11 @@ public sealed class ApiParityAdditionsTests
             yield return 3;
         }
 
-        var velo = Source().AsVelo();
+        VeloSequence<int, EnumerableSource<int>, EnumerableEnumerator<int>> velo = Source().AsVelo();
         IEnumerable<int> enumerable = velo.AsEnumerable();
 
         Assert.Equal(0, enumerations);
-        Assert.Equal(new[] { 1, 2, 3 }, enumerable.ToArray());
+        Assert.Equal([1, 2, 3], enumerable.ToArray());
         Assert.Equal(1, enumerations);
     }
 
@@ -210,7 +212,7 @@ public sealed class ApiParityAdditionsTests
     public void NullableSelectorAggregates_RejectNullSelectorsForEveryNumericType()
     {
         NumericRow[] rows = [new(1, 1, 1, 1, 1)];
-        var source = rows.AsVelo();
+        VeloSequence<NumericRow, ArraySource<NumericRow>, ArrayEnumerator<NumericRow>> source = rows.AsVelo();
 
         Assert.Throws<ArgumentNullException>(() => source.Sum((Func<NumericRow, int?>)null!));
         Assert.Throws<ArgumentNullException>(() => source.Sum((Func<NumericRow, long?>)null!));

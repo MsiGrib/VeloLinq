@@ -1,4 +1,6 @@
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Operators;
 using VeloLinq.Structures.Sources;
 
 namespace VeloLinq.Tests.Operators;
@@ -6,6 +8,7 @@ namespace VeloLinq.Tests.Operators;
 public class LatestLinqOperatorsTests
 {
     private sealed record Entry(string? Key, int Value);
+    private sealed record NonNullEntry(string Key, int Value);
 
     [Fact]
     public void CountBy_MatchesSystemLinqAndPreservesFirstKeyOrder()
@@ -14,8 +17,8 @@ public class LatestLinqOperatorsTests
         // VeloLinq's additional null-key behavior is covered in CountBy_GroupsNullKeys.
         string[] values = ["a", "b", "A", "a"];
 
-        var expected = values.CountBy(static value => value, StringComparer.OrdinalIgnoreCase).ToArray();
-        var actual = values.AsVelo().CountBy(static value => value, StringComparer.OrdinalIgnoreCase).ToArray();
+        KeyValuePair<string, int>[] expected = values.CountBy(static value => value, StringComparer.OrdinalIgnoreCase).ToArray();
+        KeyValuePair<string, int>[] actual = values.AsVelo().CountBy(static value => value, StringComparer.OrdinalIgnoreCase).ToArray();
 
         Assert.Equal(expected, actual);
         Assert.Equal(new KeyValuePair<string, int>("a", 3), actual[0]);
@@ -26,7 +29,7 @@ public class LatestLinqOperatorsTests
     [Fact]
     public void AggregateBy_MatchesBothSeedOverloadsAndCallsSeedOncePerKey()
     {
-        Entry[] values =
+        NonNullEntry[] values =
         [
             new("a", 2),
             new("b", 5),
@@ -35,22 +38,22 @@ public class LatestLinqOperatorsTests
             new("c", 11)
         ];
 
-        var expectedConstant = values.AggregateBy(static item => item.Key, 0,
+        KeyValuePair<string, int>[] expectedConstant = values.AggregateBy(static item => item.Key, 0,
             static (sum, item) => sum + item.Value, StringComparer.OrdinalIgnoreCase).ToArray();
-        var actualConstant = values.AsVelo().AggregateBy(static item => item.Key, 0,
+        KeyValuePair<string, int>[] actualConstant = values.AsVelo().AggregateBy(static item => item.Key, 0,
             static (sum, item) => sum + item.Value, StringComparer.OrdinalIgnoreCase).ToArray();
         Assert.Equal(expectedConstant, actualConstant);
 
         int seedCalls = 0;
-        var expectedFactory = values.AggregateBy(static item => item.Key,
-            key => { seedCalls++; return key?.Length ?? -1; },
+        KeyValuePair<string, int>[] expectedFactory = values.AggregateBy(static item => item.Key,
+            key => { seedCalls++; return key.Length; },
             static (sum, item) => sum + item.Value,
             StringComparer.OrdinalIgnoreCase).ToArray();
         Assert.Equal(3, seedCalls);
 
         seedCalls = 0;
-        var actualFactory = values.AsVelo().AggregateBy(static item => item.Key,
-            key => { seedCalls++; return key?.Length ?? -1; },
+        KeyValuePair<string, int>[] actualFactory = values.AsVelo().AggregateBy(static item => item.Key,
+            key => { seedCalls++; return key.Length; },
             static (sum, item) => sum + item.Value,
             StringComparer.OrdinalIgnoreCase).ToArray();
         Assert.Equal(expectedFactory, actualFactory);
@@ -62,7 +65,7 @@ public class LatestLinqOperatorsTests
     {
         string?[] values = [null, "a", null, "A"];
 
-        var actual = values.AsVelo()
+        KeyValuePair<string?, int>[] actual = values.AsVelo()
             .CountBy(static value => value, StringComparer.OrdinalIgnoreCase)
             .ToArray();
 
@@ -76,7 +79,7 @@ public class LatestLinqOperatorsTests
     {
         Entry[] values = [new(null, 4), new("a", 2), new(null, 7)];
 
-        var actual = values.AsVelo()
+        KeyValuePair<string?, int>[] actual = values.AsVelo()
             .AggregateBy(static item => item.Key, 0,
                 static (sum, item) => sum + item.Value)
             .ToArray();
@@ -108,9 +111,11 @@ public class LatestLinqOperatorsTests
         };
 
         foreach (Range range in ranges)
+        {
             Assert.Equal(
                 values.Take(range),
                 values.AsVelo().Take(range).ToArray());
+        }
 
         Assert.Empty(
             Array.Empty<int>().AsVelo().Take(^0..^0).ToArray());
@@ -124,25 +129,25 @@ public class LatestLinqOperatorsTests
         char[] third = ['x', 'y'];
 
         // System LINQ: Zip для трёх последовательностей возвращает кортежи.
-        var expectedTuple = first.Zip(second, third).ToArray();
+        (int First, string Second, char Third)[] expectedTuple = first.Zip(second, third).ToArray();
 
         // VeloLinq: Zip для трёх VeloSequence.
-        var actualTuple = first.AsVelo()
+        (int First, string Second, char Third)[] actualTuple = first.AsVelo()
             .Zip(second.AsVelo(), third.AsVelo())
             .ToArray();
 
         Assert.Equal(expectedTuple, actualTuple);
 
-        static string resultSelector(int a, string b, char c) => $"{a}:{b}:{c}";
+        static string ResultSelector(int a, string b, char c) => $"{a}:{b}:{c}";
 
         // System LINQ: применяем selector через Select после Zip.
-        var expectedSelected = first
+        string[] expectedSelected = first
             .Zip(second, third)
-            .Select(x => resultSelector(x.First, x.Second, x.Third))
+            .Select(x => ResultSelector(x.First, x.Second, x.Third))
             .ToArray();
 
         // VeloLinq: явно задаём generic-параметры для трёх VeloSequence.
-        var actualSelected = VeloExtensions.Zip<
+        string[] actualSelected = VeloExtensions.Zip<
             int, string, char, string,
             ArraySource<int>, ArrayEnumerator<int>,
             ArraySource<string>, ArrayEnumerator<string>,
@@ -150,7 +155,7 @@ public class LatestLinqOperatorsTests
                 first.AsVelo(),
                 second.AsVelo(),
                 third.AsVelo(),
-resultSelector)
+                ResultSelector)
             .ToArray();
 
         Assert.Equal(expectedSelected, actualSelected);
@@ -159,14 +164,14 @@ resultSelector)
         IEnumerable<string> secondEnumerable = second;
         IEnumerable<char> thirdEnumerable = third;
 
-        var actualEnumerableTuple = first.AsVelo()
+        (int First, string Second, char Third)[] actualEnumerableTuple = first.AsVelo()
             .Zip(secondEnumerable, thirdEnumerable)
             .ToArray();
 
         Assert.Equal(expectedTuple, actualEnumerableTuple);
 
-        var actualEnumerableSelected = first.AsVelo()
-            .Zip(secondEnumerable, thirdEnumerable, resultSelector)
+        string[] actualEnumerableSelected = first.AsVelo()
+            .Zip(secondEnumerable, thirdEnumerable, ResultSelector)
             .ToArray();
 
         Assert.Equal(expectedSelected, actualEnumerableSelected);
@@ -190,38 +195,38 @@ resultSelector)
             new(null, 13)
         ];
 
-        var expectedLeft = outer.LeftJoin(inner, static x => x.Key, static y => y.Key,
+        (int? Outer, int? Inner)[] expectedLeft = outer.LeftJoin(inner, static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: x?.Value, Inner: y?.Value)).ToArray();
-        var actualLeft = outer.AsVelo().LeftJoin(inner, static x => x.Key, static y => y.Key,
+        (int? Outer, int? Inner)[] actualLeft = outer.AsVelo().LeftJoin(inner, static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: (int?)x?.Value, Inner: (int?)y?.Value)).ToArray();
         Assert.Equal(expectedLeft, actualLeft);
-        var actualLeftFromVeloInner = outer.AsVelo().LeftJoin(inner.AsVelo(),
+        (int? Outer, int? Inner)[] actualLeftFromVeloInner = outer.AsVelo().LeftJoin(inner.AsVelo(),
             static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: (int?)x?.Value, Inner: (int?)y?.Value)).ToArray();
         Assert.Equal(expectedLeft, actualLeftFromVeloInner);
 
-        var expectedRight = outer.RightJoin(inner, static x => x.Key, static y => y.Key,
+        (int? Outer, int? Inner)[] expectedRight = outer.RightJoin(inner, static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: x?.Value, Inner: y?.Value)).ToArray();
-        var actualRight = outer.AsVelo().RightJoin(inner, static x => x.Key, static y => y.Key,
+        (int? Outer, int? Inner)[] actualRight = outer.AsVelo().RightJoin(inner, static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: (int?)x?.Value, Inner: (int?)y?.Value)).ToArray();
         Assert.Equal(expectedRight, actualRight);
-        var actualRightFromVeloInner = outer.AsVelo().RightJoin(inner.AsVelo(),
+        (int? Outer, int? Inner)[] actualRightFromVeloInner = outer.AsVelo().RightJoin(inner.AsVelo(),
             static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: (int?)x?.Value, Inner: (int?)y?.Value)).ToArray();
         Assert.Equal(expectedRight, actualRightFromVeloInner);
 
         // .NET 11 tuple-returning outer-join overloads.
-        var expectedLeftPairs = outer.LeftJoin(inner, static x => x.Key, static y => y.Key).ToArray();
-        var actualLeftPairs = outer.AsVelo().LeftJoin(inner, static x => x.Key, static y => y.Key).ToArray();
+        (Entry Outer, Entry? Inner)[] expectedLeftPairs = outer.LeftJoin(inner, static x => x.Key, static y => y.Key).ToArray();
+        (Entry Outer, Entry? Inner)[] actualLeftPairs = outer.AsVelo().LeftJoin(inner, static x => x.Key, static y => y.Key).ToArray();
         Assert.Equal(expectedLeftPairs, actualLeftPairs);
-        var actualLeftPairsFromVeloInner = outer.AsVelo()
+        (Entry Outer, Entry? Inner)[] actualLeftPairsFromVeloInner = outer.AsVelo()
             .LeftJoin(inner.AsVelo(), static x => x.Key, static y => y.Key).ToArray();
         Assert.Equal(expectedLeftPairs, actualLeftPairsFromVeloInner);
 
-        var expectedRightPairs = outer.RightJoin(inner, static x => x.Key, static y => y.Key).ToArray();
-        var actualRightPairs = outer.AsVelo().RightJoin(inner, static x => x.Key, static y => y.Key).ToArray();
+        (Entry? Outer, Entry Inner)[] expectedRightPairs = outer.RightJoin(inner, static x => x.Key, static y => y.Key).ToArray();
+        (Entry? Outer, Entry Inner)[] actualRightPairs = outer.AsVelo().RightJoin(inner, static x => x.Key, static y => y.Key).ToArray();
         Assert.Equal(expectedRightPairs, actualRightPairs);
-        var actualRightPairsFromVeloInner = outer.AsVelo()
+        (Entry? Outer, Entry Inner)[] actualRightPairsFromVeloInner = outer.AsVelo()
             .RightJoin(inner.AsVelo(), static x => x.Key, static y => y.Key).ToArray();
         Assert.Equal(expectedRightPairs, actualRightPairsFromVeloInner);
     }
@@ -232,21 +237,21 @@ resultSelector)
         Entry[] outer = [new("a", 1), new("missing", 2), new(null, 3), new("a", 4)];
         Entry[] inner = [new("a", 10), new("a", 11), new("b", 12), new(null, 13)];
 
-        var expected = outer.FullJoin(inner, static x => x.Key, static y => y.Key,
+        (int? Outer, int? Inner)[] expected = outer.FullJoin(inner, static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: x?.Value, Inner: y?.Value)).ToArray();
-        var actual = outer.AsVelo().FullJoin(inner, static x => x.Key, static y => y.Key,
+        (int? Outer, int? Inner)[] actual = outer.AsVelo().FullJoin(inner, static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: (int?)x?.Value, Inner: (int?)y?.Value)).ToArray();
 
         Assert.Equal(expected, actual);
-        var actualFromVeloInner = outer.AsVelo().FullJoin(inner.AsVelo(),
+        (int? Outer, int? Inner)[] actualFromVeloInner = outer.AsVelo().FullJoin(inner.AsVelo(),
             static x => x.Key, static y => y.Key,
             static (x, y) => (Outer: (int?)x?.Value, Inner: (int?)y?.Value)).ToArray();
         Assert.Equal(expected, actualFromVeloInner);
 
-        var expectedPairs = outer.FullJoin(inner, static x => x.Key, static y => y.Key).ToArray();
-        var actualPairs = outer.AsVelo().FullJoin(inner, static x => x.Key, static y => y.Key).ToArray();
+        (Entry? Outer, Entry? Inner)[] expectedPairs = outer.FullJoin(inner, static x => x.Key, static y => y.Key).ToArray();
+        (Entry? Outer, Entry? Inner)[] actualPairs = outer.AsVelo().FullJoin(inner, static x => x.Key, static y => y.Key).ToArray();
         Assert.Equal(expectedPairs, actualPairs);
-        var actualPairsFromVeloInner = outer.AsVelo()
+        (Entry? Outer, Entry? Inner)[] actualPairsFromVeloInner = outer.AsVelo()
             .FullJoin(inner.AsVelo(), static x => x.Key, static y => y.Key).ToArray();
         Assert.Equal(expectedPairs, actualPairsFromVeloInner);
     }
@@ -291,9 +296,11 @@ resultSelector)
         };
 
         foreach (Range range in ranges)
+        {
             Assert.Equal(
                 values.Take(range),
                 Values().AsVelo().Take(range).ToArray());
+        }
     }
 
     [Fact]
@@ -307,7 +314,7 @@ resultSelector)
         }
 
         int leftSelectorCalls = 0;
-        var left = OuterValues().AsVelo().LeftJoin(
+        VeloSequence<int, OuterJoinSource<int, int, int, int, EnumerableSource<int>, EnumerableEnumerator<int>, ArraySource<int>, ArrayEnumerator<int>>, OuterJoinEnumerator<int, int, int, int, EnumerableEnumerator<int>, ArraySource<int>, ArrayEnumerator<int>>> left = OuterValues().AsVelo().LeftJoin(
             Array.Empty<int>().AsVelo(),
             static value => value,
             static value => value,
@@ -317,7 +324,7 @@ resultSelector)
         Assert.Equal(0, leftSelectorCalls);
 
         int fullSelectorCalls = 0;
-        var full = OuterValues().AsVelo().FullJoin(
+        VeloSequence<int, FullJoinSource<int, int, int, int, EnumerableSource<int>, EnumerableEnumerator<int>, ArraySource<int>, ArrayEnumerator<int>>, FullJoinEnumerator<int, int, int, int, EnumerableEnumerator<int>, ArraySource<int>, ArrayEnumerator<int>>> full = OuterValues().AsVelo().FullJoin(
             Array.Empty<int>().AsVelo(),
             static value => value,
             static value => value,

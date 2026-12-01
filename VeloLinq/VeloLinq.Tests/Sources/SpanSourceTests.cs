@@ -1,4 +1,4 @@
-﻿using VeloLinq.Extensions;
+using VeloLinq.Extensions;
 using VeloLinq.Structures.Abstractions;
 using VeloLinq.Tests.Shared;
 
@@ -13,17 +13,17 @@ public class SpanSourceTests
 
         int[] result = values.AsVelo().ToArray();
 
-        Assert.Equal(new[] { 1, 2, 3, 4 }, result);
+        Assert.Equal([1, 2, 3, 4], result);
     }
 
     [Fact]
     public void AsVelo_AcceptsMutableSpan()
     {
-        Span<int> values = stackalloc[] { 1, 2, 3, 4 };
+        Span<int> values = [1, 2, 3, 4];
 
         int[] result = values.AsVelo().ToArray();
 
-        Assert.Equal(new[] { 1, 2, 3, 4 }, result);
+        Assert.Equal([1, 2, 3, 4], result);
     }
 
     [Fact]
@@ -64,6 +64,6 @@ public class SpanSourceTests
             .Select(static value => value * 3)
             .ToArray();
 
-        Assert.Equal(new[] { 6, 12, 18 }, result);
+        Assert.Equal([6, 12, 18], result);
     }
 }

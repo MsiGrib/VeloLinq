@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
@@ -6,10 +7,10 @@ namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
 [MemoryDiagnoser]
 public class ZipChunkBenchmarks
 {
-    private int[] _first = Array.Empty<int>();
-    private int[] _second = Array.Empty<int>();
+    private int[] _first = [];
+    private int[] _second = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]

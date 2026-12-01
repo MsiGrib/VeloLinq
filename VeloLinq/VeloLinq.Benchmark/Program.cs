@@ -1,4 +1,3 @@
-﻿using BenchmarkDotNet.Running;
-using VeloLinq.Benchmark.Benchmarks.Pipelines;
+using VeloLinq.Benchmark.Shared;
 
-BenchmarkSwitcher.FromAssembly(typeof(ArrayPipelineBenchmarks).Assembly).Run(args);
+return BenchmarkRunnerUi.Run(args);

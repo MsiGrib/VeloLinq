@@ -1,4 +1,4 @@
-﻿using VeloLinq.Extensions;
+using VeloLinq.Extensions;
 using VeloLinq.Tests.Shared;
 
 namespace VeloLinq.Tests.Operators;
@@ -22,6 +22,6 @@ public class ToArrayTests
             .Select(static value => value * 10)
             .ToArray();
 
-        Assert.Equal(new[] { 20, 40, 60 }, result);
+        Assert.Equal([20, 40, 60], result);
     }
 }

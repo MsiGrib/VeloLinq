@@ -1,4 +1,4 @@
-﻿using VeloLinq.Extensions;
+using VeloLinq.Extensions;
 
 namespace VeloLinq.Tests.Aggregations;
 

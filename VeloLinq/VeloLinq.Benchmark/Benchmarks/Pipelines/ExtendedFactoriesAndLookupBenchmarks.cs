@@ -1,4 +1,5 @@
 using BenchmarkDotNet.Attributes;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
@@ -6,12 +7,12 @@ namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
 [MemoryDiagnoser]
 public class ExtendedFactoriesAndLookupBenchmarks
 {
-    private int[] _data = Array.Empty<int>();
-    private int[] _other = Array.Empty<int>();
-    private object?[] _objects = Array.Empty<object?>();
-    private object[] _boxedInts = Array.Empty<object>();
+    private int[] _data = [];
+    private int[] _other = [];
+    private object?[] _objects = [];
+    private object[] _boxedInts = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]
@@ -19,7 +20,7 @@ public class ExtendedFactoriesAndLookupBenchmarks
     {
         _data = Enumerable.Range(0, N).ToArray();
         _other = Enumerable.Range(N / 2, N).ToArray();
-        _objects = _data.Cast<object?>().Concat(new object?[] { null, "not-an-int", 3L }).ToArray();
+        _objects = _data.Cast<object?>().Concat([null, "not-an-int", 3L]).ToArray();
         _boxedInts = _data.Select(static value => (object)value).ToArray();
 
         if (SystemRange() != VeloRange()
@@ -29,7 +30,9 @@ public class ExtendedFactoriesAndLookupBenchmarks
             || SystemCast() != VeloCast()
             || SystemLookup() != VeloLookup()
             || SystemGroupJoin() != VeloGroupJoin())
+        {
             throw new InvalidOperationException("Factory/conversion/lookup benchmark implementations returned different results.");
+        }
     }
 
     [Benchmark(Baseline = true)]

@@ -7,9 +7,9 @@ namespace VeloLinq.Benchmark.Benchmarks.Aggregations;
 [MemoryDiagnoser]
 public class ContainsBenchmarks
 {
-    private int[] _data = Array.Empty<int>();
+    private int[] _data = [];
     private int _needle;
-    [Params(10, 100, 1_000, 10_000, 100_000, 1_000_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.ExtendedSizes))]
     public int N { get; set; }
     [GlobalSetup]
     public void Setup()
@@ -24,7 +24,11 @@ public class ContainsBenchmarks
     public bool ManualFor()
     {
         for (int i = 0; i < _data.Length; i++)
-            if (_data[i] == _needle) return true;
+        {
+            if (_data[i] == _needle)
+                return true;
+        }
+
         return false;
     }
     [Benchmark]

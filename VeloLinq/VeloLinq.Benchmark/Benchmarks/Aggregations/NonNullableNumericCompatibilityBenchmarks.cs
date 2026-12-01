@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Aggregations;
@@ -14,10 +15,10 @@ namespace VeloLinq.Benchmark.Benchmarks.Aggregations;
 [CategoriesColumn]
 public class NonNullableNumericCompatibilityBenchmarks
 {
-    private float[] _single = Array.Empty<float>();
-    private long[] _int64 = Array.Empty<long>();
+    private float[] _single = [];
+    private long[] _int64 = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]

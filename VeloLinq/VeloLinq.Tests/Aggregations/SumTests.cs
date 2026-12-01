@@ -1,6 +1,6 @@
-﻿using VeloLinq.Extensions;
-using VeloLinq.Tests.Shared;
+using VeloLinq.Extensions;
 using VeloLinq.Structures.Abstractions;
+using VeloLinq.Tests.Shared;
 
 namespace VeloLinq.Tests.Aggregations;
 

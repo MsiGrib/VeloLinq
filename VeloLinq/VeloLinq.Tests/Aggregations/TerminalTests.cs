@@ -1,4 +1,6 @@
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Sources;
 using VeloLinq.Tests.Shared;
 
 namespace VeloLinq.Tests.Aggregations;
@@ -142,7 +144,7 @@ public class TerminalTests
     public void SpanSupportsTerminals()
     {
         ReadOnlySpan<int> values = [1, 2, 3, 4, 5];
-        var sequence = values.AsVelo();
+        VeloSpanSequence<int, SpanSource<int>, SpanEnumerator<int>> sequence = values.AsVelo();
         Assert.True(sequence.Any(static value => value == 4));
         Assert.True(sequence.All(static value => value > 0));
         Assert.Equal(3, sequence.First(static value => value > 2));

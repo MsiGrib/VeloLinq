@@ -1,315 +1,419 @@
 # VeloLinq
 
-VeloLinq is a LINQ-style library for **.NET 11**, focused on working with in-memory collections.
+[![NuGet Version](https://img.shields.io/nuget/v/VeloLinq.svg?style=for-the-badge&logo=nuget&color=004880)](https://www.nuget.org/packages/VeloLinq) [![NuGet Downloads](https://img.shields.io/nuget/dt/VeloLinq.svg?style=for-the-badge&logo=nuget&color=22D3EE)](https://www.nuget.org/packages/VeloLinq) [![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/) [![MIT License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](https://github.com/MsiGrib/VeloLinq/blob/main/LICENSE)
 
-The goal is to make LINQ pipelines leaner by using typed sequence sources and struct-based enumerators, while keeping query code familiar to anyone who already uses `System.Linq`.
+**VeloLinq** is a high-performance **LINQ to Objects** library for **.NET 11**, built on **value-type (`struct` / `ref struct`) sequences, struct enumerators, and structural pipeline metadata (`SequenceInfo`)** to reduce heap allocations and virtual dispatch while preserving familiar `System.Linq` semantics.
 
-## Current features
+---
 
-- Sources for arrays, `List<T>`, `IEnumerable<T>` and `ReadOnlySpan<T>`.
-- Core query operators such as `Where`, `Select`, `SelectMany`, `Skip`, `Take`, `Append`, `Prepend` and `Concat`.
-- Set, ordering, grouping and join operations, including left, right and full joins.
-- Aggregation and terminal operations, plus materialization to arrays, lists, dictionaries and lookups.
-- Additional operators such as `Chunk`, `Zip`, `Shuffle`, `CountBy` and `AggregateBy`.
-- A dedicated span-based sequence path for supported operations.
-- Separate test and BenchmarkDotNet projects.
+## Installation (NuGet)
 
-The API is still being developed. Full overload parity and behavioral compatibility with `System.Linq` remain ongoing work.
+Install from [NuGet.org](https://www.nuget.org/packages/VeloLinq):
+
+```powershell
+dotnet add package VeloLinq
+```
+
+Or via `PackageReference`:
+
+```xml
+<PackageReference Include="VeloLinq" Version="0.1.0" />
+```
+
+---
+
+## Scope & Roadmap
+
+- **Current**: Full **LINQ to Objects** (`System.Linq.Enumerable` API & overload parity) for `T[]`, `List<T>`, `IEnumerable<T>`, `IEnumerable`, `ReadOnlySpan<T>`, and sequence factories (`Range`, `Repeat`, `Empty`, `Sequence`, `InfiniteSequence`).
+- **Planned**: **Parallel LINQ** for multi-core in-memory processing, plus SIMD-accelerated numeric terminals.
+
+---
 
 ## Examples
 
-The examples below use the following small models:
+### Shared models & imports
 
 ```csharp
 using System;
 using System.Collections.Generic;
 using System.Linq;
 using VeloLinq.Extensions;
+using VeloLinq.Interfaces;
+using VeloLinq.Structures.Abstractions;
 
-public sealed record Employee(
-    int Id,
-    string Name,
-    string Department,
-    decimal Salary);
-
+public sealed record Employee(int Id, string Name, string Department, decimal Salary);
 public sealed record Customer(int Id, string Name);
 public sealed record Order(int Id, int CustomerId, decimal Total);
 public sealed record Sale(string Department, decimal Amount);
 ```
 
-### 1. Start with an array
-
-Call `AsVelo()` to create a Velo sequence, then build a query in the usual LINQ style.
+### 1. Arrays, lists & core pipelines
 
 ```csharp
 int[] numbers = [1, 2, 3, 4, 5, 6];
 
-int[] evenNumbers = numbers
+int[] doubledEvens = numbers
     .AsVelo()
-    .Where(number => number % 2 == 0)
-    .Select(number => number * 10)
-    .ToArray();
+    .Where(n => n % 2 == 0)
+    .Select(n => n * 10)
+    .ToArray(); // [20, 40, 60]
 
-// [20, 40, 60]
-```
-
-### 2. Use lists, `IEnumerable<T>` and generated sequences
-
-`AsVelo()` can also wrap a `List<T>` or any `IEnumerable<T>`. VeloLinq also provides sequence factories such as `Range` and `Repeat`.
-
-```csharp
 var names = new List<string> { "Ada", "Grace", "Linus", "Margaret" };
 
-string[] selectedNames = names
+List<string> middleNames = names
     .AsVelo()
     .Skip(1)
     .Take(2)
-    .ToArray();
-
-int[] generated = VeloExtensions.Range(1, 10)
-    .Where(number => number % 2 == 0)
-    .ToArray();
-
-string[] retries = VeloExtensions.Repeat("retry", 3).ToArray();
+    .ToList(); // ["Grace", "Linus"]
 ```
 
-### 3. Work with indexes and flatten nested collections
+### 2. Zero-allocation struct functors (hot paths)
 
-`Index()` attaches a zero-based index to each item. `SelectMany()` flattens nested sequences.
+Implement `IPredicate<T>` and `ISelector<T, TResult>` as `readonly struct`s so the JIT can inline predicates and projections directly without delegate calls:
 
 ```csharp
-string[] labels = { "alpha", "beta", "gamma", "delta" };
-
-var indexedLabels = labels
-    .AsVelo()
-    .Index()
-    .Where(item => item.Index % 2 == 0)
-    .Select(item => $"{item.Index}: {item.Item}")
-    .ToArray();
-
-string[][] teams =
+public readonly struct IsEven : IPredicate<int>
 {
-    new[] { "Alice", "Bob" },
-    new[] { "Charlie", "Dana" }
-};
+    public bool Invoke(int value) => value % 2 == 0;
+}
 
-string[] allMembers = teams
-    .AsVelo()
-    .SelectMany(team => team)
-    .ToArray();
-```
-
-### 4. Sort and group data
-
-Use `OrderBy()` and `ThenByDescending()` for multi-key ordering. `GroupBy()` can be followed by a projection to calculate values for each group.
-
-```csharp
-Employee[] employees =
+public readonly struct MultiplyByTen : ISelector<int, int>
 {
-    new(1, "Ada", "Engineering", 95000m),
-    new(2, "Grace", "Engineering", 105000m),
-    new(3, "Linus", "Research", 98000m),
-    new(4, "Margaret", "Research", 110000m)
-};
+    public int Invoke(int value) => value * 10;
+}
 
-Employee[] orderedEmployees = employees
-    .AsVelo()
-    .OrderBy(employee => employee.Department)
-    .ThenByDescending(employee => employee.Salary)
-    .ToArray();
+int[] numbers = [1, 2, 3, 4, 5, 6];
 
-var departmentSummary = employees
+int sum = numbers
     .AsVelo()
-    .GroupBy(
-        employee => employee.Department,
-        employee => employee.Salary,
-        (department, salaries) => new
-        {
-            Department = department,
-            AverageSalary = salaries.Average()
-        })
-    .OrderBy(summary => summary.Department)
-    .ToArray();
+    .Where(new IsEven())
+    .Select(VeloSelector.Create<int, int, MultiplyByTen>(new MultiplyByTen()))
+    .Sum(); // 120
 ```
 
-### 5. Combine sequences with set operators
+### 3. `ReadOnlySpan<T>` pipelines
 
-Use `Distinct()`, `Union()`, `Intersect()` and `Except()` to work with unique values across collections.
-
-```csharp
-int[] first = { 1, 2, 2, 3, 4 };
-int[] second = { 3, 4, 4, 5, 6 };
-
-int[] uniqueFromFirst = first.AsVelo().Distinct().ToArray();
-int[] combined = first.AsVelo().Union(second).ToArray();
-int[] shared = first.AsVelo().Intersect(second).ToArray();
-int[] onlyInFirst = first.AsVelo().Except(second).ToArray();
-```
-
-### 6. Join related data
-
-`Join()` combines matching elements. `LeftJoin()` and `FullJoin()` are available when unmatched elements also need to be retained.
-
-```csharp
-Customer[] customers =
-{
-    new(1, "Ada"),
-    new(2, "Grace"),
-    new(3, "Linus")
-};
-
-Order[] orders =
-{
-    new(101, 1, 250m),
-    new(102, 1, 125m),
-    new(103, 2, 400m)
-};
-
-var orderRows = customers
-    .AsVelo()
-    .Join(
-        orders,
-        customer => customer.Id,
-        order => order.CustomerId,
-        (customer, order) => new
-        {
-            Customer = customer.Name,
-            order.Id,
-            order.Total
-        })
-    .ToArray();
-
-var customersWithOptionalOrders = customers
-    .AsVelo()
-    .LeftJoin(
-        orders,
-        customer => customer.Id,
-        order => order.CustomerId)
-    .Select(match => new
-    {
-        Customer = match.Outer.Name,
-        OrderId = match.Inner?.Id
-    })
-    .ToArray();
-```
-
-### 7. Zip sequences and process data in chunks
-
-`Zip()` pairs elements by position. `Chunk()` splits a sequence into arrays of the requested size.
-
-```csharp
-string[] products = { "Keyboard", "Mouse", "Monitor" };
-decimal[] prices = { 79.99m, 24.50m, 219.00m };
-
-var productPrices = products
-    .AsVelo()
-    .Zip(prices, (product, price) => new { Product = product, Price = price })
-    .ToArray();
-
-int[][] batches = VeloExtensions.Range(1, 10)
-    .Chunk(3)
-    .ToArray();
-```
-
-### 8. Use newer sequence operators
-
-`Take(Range)` selects a range of elements. `TakeLast()`, `SkipLast()` and `Shuffle()` provide additional ways to shape a sequence.
-
-```csharp
-int[] values = { 10, 20, 30, 40, 50, 60 };
-
-int[] middle = values.AsVelo().Take(1..4).ToArray();
-int[] lastTwo = values.AsVelo().TakeLast(2).ToArray();
-int[] withoutLastTwo = values.AsVelo().SkipLast(2).ToArray();
-
-// The order is randomized when the sequence is enumerated.
-int[] shuffled = values.AsVelo().Shuffle().ToArray();
-```
-
-### 9. Aggregate values
-
-Use terminal operators such as `Count()`, `Sum()` and `Average()`. `CountBy()` counts items by key, while `AggregateBy()` maintains an accumulator for each key.
-
-```csharp
-int[] scores = { 10, 20, 30, 40, 50 };
-
-int scoreCount = scores.AsVelo().Count();
-int scoreTotal = scores.AsVelo().Sum();
-double scoreAverage = scores.AsVelo().Average();
-
-Sale[] sales =
-{
-    new("Books", 30m),
-    new("Games", 50m),
-    new("Books", 20m),
-    new("Games", 15m)
-};
-
-var saleCounts = sales
-    .AsVelo()
-    .CountBy(sale => sale.Department)
-    .ToArray();
-
-var salesByDepartment = sales
-    .AsVelo()
-    .AggregateBy(
-        sale => sale.Department,
-        0m,
-        (total, sale) => total + sale.Amount)
-    .ToArray();
-```
-
-### 10. Materialize results into collections
-
-Use `ToArray()`, `ToList()`, `ToDictionary()` and `ToLookup()` when a query result needs to be stored or accessed repeatedly.
-
-```csharp
-Dictionary<int, string> employeeNames = employees
-    .AsVelo()
-    .ToDictionary(employee => employee.Id, employee => employee.Name);
-
-ILookup<string, Employee> employeesByDepartment = employees
-    .AsVelo()
-    .ToLookup(employee => employee.Department);
-```
-
-### 11. Use the span-based sequence path
-
-For supported operations, a `ReadOnlySpan<T>` can be wrapped directly. This path is useful when working with data held in arrays, stack memory or slices.
+Wrap spans directly (including `stackalloc` buffers and slices) with `VeloSpanSequence`:
 
 ```csharp
 ReadOnlySpan<int> span = stackalloc int[] { 1, 2, 3, 4, 5, 6 };
 
 int evenSum = span
     .AsVelo()
-    .Where(number => number % 2 == 0)
-    .Sum();
+    .Where(n => n % 2 == 0)
+    .Select(n => n * 2)
+    .Sum(); // 24
+
+int sliceCount = span
+    .AsVelo()
+    .Skip(1)
+    .Take(4)
+    .Count(new IsEven()); // 2
 ```
 
-### 12. Interoperate with APIs that expect `IEnumerable<T>`
-
-`AsEnumerable()` exposes a Velo sequence as a deferred `IEnumerable<T>` so it can be passed to APIs that use the standard .NET collection interfaces.
+### 4. Sequence factories & partitioning
 
 ```csharp
-IEnumerable<int> standardEnumerable = numbers
+int[] range = VeloExtensions.Range(1, 10)
+    .Where(n => n % 2 == 0)
+    .ToArray(); // [2, 4, 6, 8, 10]
+
+string[] retries = VeloExtensions.Repeat("retry", 3).ToArray();
+int[] empty = VeloExtensions.Empty<int>().ToArray();
+
+int[] stepped = VeloExtensions.Sequence(0, 10, 2).ToArray(); // [0, 2, 4, 6, 8, 10]
+int[] firstFive = VeloExtensions.InfiniteSequence(10, 5).Take(5).ToArray(); // [10, 15, 20, 25, 30]
+
+int[] values = [10, 20, 30, 40, 50, 60];
+int[] middle = values.AsVelo().Take(1..4).ToArray();         // [20, 30, 40]
+int[] lastTwo = values.AsVelo().TakeLast(2).ToArray();       // [50, 60]
+int[] withoutLast = values.AsVelo().SkipLast(2).ToArray();   // [10, 20, 30, 40]
+int[][] chunks = values.AsVelo().Chunk(2).ToArray();         // [[10, 20], [30, 40], [50, 60]]
+```
+
+### 5. Indexing, flattening & zipping
+
+```csharp
+string[] labels = ["alpha", "beta", "gamma", "delta"];
+
+string[] indexed = labels
     .AsVelo()
-    .Where(number => number > 3)
+    .Index()
+    .Where(x => x.Index % 2 == 0)
+    .Select(x => $"{x.Index}: {x.Item}")
+    .ToArray(); // ["0: alpha", "2: gamma"]
+
+string[][] teams = [["Alice", "Bob"], ["Charlie", "Dana"]];
+string[] members = teams.AsVelo().SelectMany(team => team).ToArray();
+
+string[] products = ["Keyboard", "Mouse", "Monitor"];
+decimal[] prices = [79.99m, 24.50m, 219.00m];
+int[] stock = [12, 40, 7];
+
+var paired = products.AsVelo()
+    .Zip(prices.AsVelo(), (product, price) => (product, price))
+    .ToArray();
+
+var catalog = products.AsVelo()
+    .Zip(prices.AsVelo(), stock.AsVelo())
+    .ToArray(); // (First, Second, Third)[]
+```
+
+### 6. Ordering, grouping & keyed aggregations
+
+```csharp
+Employee[] employees =
+[
+    new(1, "Ada", "Engineering", 95_000m),
+    new(2, "Grace", "Engineering", 105_000m),
+    new(3, "Linus", "Research", 98_000m),
+    new(4, "Margaret", "Research", 110_000m)
+];
+
+Employee[] ordered = employees
+    .AsVelo()
+    .OrderBy(e => e.Department)
+    .ThenByDescending(e => e.Salary)
+    .ToArray();
+
+var summary = employees
+    .AsVelo()
+    .GroupBy(
+        e => e.Department,
+        e => e.Salary,
+        (department, salaries) => new
+        {
+            Department = department,
+            AverageSalary = salaries.Average()
+        })
+    .OrderBy(s => s.Department)
+    .ToArray();
+
+Sale[] sales =
+[
+    new("Books", 30m),
+    new("Games", 50m),
+    new("Books", 20m),
+    new("Games", 15m)
+];
+
+KeyValuePair<string, int>[] saleCounts = sales
+    .AsVelo()
+    .CountBy(s => s.Department)
+    .ToArray();
+
+KeyValuePair<string, decimal>[] totalsByDept = sales
+    .AsVelo()
+    .AggregateBy(s => s.Department, 0m, (acc, s) => acc + s.Amount)
+    .ToArray();
+```
+
+### 7. Set operators & joins
+
+```csharp
+int[] first = [1, 2, 2, 3, 4];
+int[] second = [3, 4, 4, 5, 6];
+
+int[] unique = first.AsVelo().Distinct().ToArray();             // [1, 2, 3, 4]
+int[] union = first.AsVelo().Union(second).ToArray();           // [1, 2, 3, 4, 5, 6]
+int[] shared = first.AsVelo().Intersect(second).ToArray();      // [3, 4]
+int[] onlyFirst = first.AsVelo().Except(second).ToArray();      // [1, 2]
+
+Customer[] customers = [new(1, "Ada"), new(2, "Grace"), new(3, "Linus")];
+Order[] orders = [new(101, 1, 250m), new(102, 1, 125m), new(103, 2, 400m)];
+
+var innerRows = customers
+    .AsVelo()
+    .Join(
+        orders,
+        c => c.Id,
+        o => o.CustomerId,
+        (c, o) => new { Customer = c.Name, OrderId = o.Id, o.Total })
+    .ToArray();
+
+var leftRows = customers
+    .AsVelo()
+    .LeftJoin(orders, c => c.Id, o => o.CustomerId)
+    .Select(match => new { Customer = match.Outer.Name, OrderId = match.Inner?.Id })
+    .ToArray();
+
+var fullRows = customers
+    .AsVelo()
+    .FullJoin(orders, c => c.Id, o => o.CustomerId)
+    .ToArray();
+```
+
+### 8. Terminals, materialization & `IEnumerable<T>` interop
+
+```csharp
+int[] scores = [10, 20, 30, 40, 50];
+
+int count = scores.AsVelo().Count();
+int total = scores.AsVelo().Sum();
+double avg = scores.AsVelo().Average();
+int min = scores.AsVelo().Min();
+int max = scores.AsVelo().Max();
+bool hasHigh = scores.AsVelo().Any(s => s > 40);
+int firstAbove25 = scores.AsVelo().FirstOrDefault(s => s > 25, -1);
+
+Dictionary<int, string> namesById = employees
+    .AsVelo()
+    .ToDictionary(e => e.Id, e => e.Name);
+
+ILookup<string, Employee> byDept = employees
+    .AsVelo()
+    .ToLookup(e => e.Department);
+
+HashSet<string> departments = employees
+    .AsVelo()
+    .Select(e => e.Department)
+    .ToHashSet();
+
+// Expose a deferred VeloLinq query as IEnumerable<T>
+IEnumerable<int> asEnumerable = scores
+    .AsVelo()
+    .Where(s => s >= 20)
     .AsEnumerable();
 ```
 
-## Roadmap
-
-- Finish LINQ to Objects API coverage, overload parity and edge-case tests.
-- Expand benchmarks and use the results to guide performance improvements.
-- Add **parallel LINQ** for processing in-memory sequences concurrently.
-- Add **LINQ for databases**, with query translation and database-provider support.
+---
 
 ## Benchmarks
 
-| Scenario | VeloLinq | System.Linq | Difference |
-|---|---:|---:|---:|
-| — | — | — | — |
+### Running Benchmarks
+
+```powershell
+# Interactive runner (choose Short/Full profile and benchmarks #0..#33)
+dotnet run -c Release --project VeloLinq/VeloLinq.Benchmark/VeloLinq.Benchmark.csproj
+
+# Short profile across all 34 suites
+dotnet run -c Release --project VeloLinq/VeloLinq.Benchmark/VeloLinq.Benchmark.csproj -- --short --filter *
+
+# Full profile across all 34 suites
+dotnet run -c Release --project VeloLinq/VeloLinq.Benchmark/VeloLinq.Benchmark.csproj -- --full --filter *
+```
+
+### `Short` vs `Full` Profiles
+
+All **34 benchmark classes (`#0..#33`)** and **288 benchmark methods** run in both profiles. Only the input size grid and BenchmarkDotNet job precision differ:
+
+| Profile | Sizes (`N`) | BenchmarkDotNet Job | Purpose |
+|---|---|---|---|
+| **Short** | `1,000` and `100,000` | `ShortRun` (`LaunchCount=1`, `WarmupCount=3`, `IterationCount=3`) | Fast feedback across all 34 suites during development |
+| **Full** | `10 .. 1,000,000` (15 suites) / `100 .. 100,000` (19 suites) | `DefaultJob` (full warmup & statistical iterations) | High-precision reference measurements |
+
+---
+
+### Short Benchmark Results (Measured)
+
+> **Environment**: BenchmarkDotNet `v0.16.0-preview.2` | Windows 11 | AMD Ryzen 5 5500U (6C/12T) | `.NET 11.0.0` (X64 RyuJIT AVX2) | `ShortRun`
+
+```mermaid
+xychart-beta
+    title "VeloLinq Speedup vs System.Linq (N = 100,000, ShortRun)"
+    x-axis ["Zip", "Select+Sum", "OfType", "Cast", "Index", "ZipThree", "SkipTakeSum", "DistinctBy", "Join"]
+    y-axis "Speedup (x faster)" 0 --> 6
+    bar [5.09, 4.61, 4.41, 3.54, 2.72, 2.70, 2.45, 2.09, 1.52]
+```
+
+#### Pipelines, Set Operators & Type Conversions (`Short`)
+
+| Scenario | N | Manual Loop | System.Linq | VeloLinq | Speedup vs System.Linq | Allocated (Sys / Velo) |
+|---|---:|---:|---:|---:|---:|---:|
+| `Select` + `Sum` | 1,000 | 508.2 ns | 2,193.4 ns | **471.3 ns** | **4.65×** | 48 B / **0 B** |
+| `Select` + `Sum` | 100,000 | 51,375.2 ns | 216,920.4 ns | **47,010.3 ns** | **4.61×** | 48 B / **0 B** |
+| `ArrayPipeline` (`Where` + `Select`, structs) | 1,000 | 1,029.3 ns | 2,219.8 ns | **926.7 ns** | **2.40×** | 104 B / **0 B** |
+| `ArrayPipeline` (`Where` + `Select`, structs) | 100,000 | 377,016.8 ns | 458,578.7 ns | **366,025.7 ns** | **1.25×** | 104 B / **0 B** |
+| `Skip` + `Take` + `Sum` | 1,000 | 64.3 ns | 259.0 ns | **108.8 ns** | **2.38×** | 96 B / **0 B** |
+| `Skip` + `Take` + `Sum` | 100,000 | 67.4 ns | 256.8 ns | **104.7 ns** | **2.45×** | 96 B / **0 B** |
+| `Zip` | 1,000 | — | 5,141.8 ns | **1,024.1 ns** | **5.02×** | 160 B / **0 B** |
+| `Zip` | 100,000 | — | 509,222.0 ns | **100,010.9 ns** | **5.09×** | 160 B / **0 B** |
+| `Zip` (3 sequences) | 1,000 | — | 11,845.9 ns | **3,183.2 ns** | **3.72×** | 208 B / **0 B** |
+| `Zip` (3 sequences) | 100,000 | — | 1,143,290.1 ns | **423,901.5 ns** | **2.70×** | 208 B / **0 B** |
+| `Index` | 1,000 | — | 8,918.4 ns | **1,279.9 ns** | **6.97×** | 96 B / **0 B** |
+| `Index` | 100,000 | — | 883,519.4 ns | **325,009.7 ns** | **2.72×** | 96 B / **0 B** |
+| `OfType<T>` | 100,000 | — | 434,306.7 ns | **98,379.5 ns** | **4.41×** | 80 B / **0 B** |
+| `Cast<T>` | 100,000 | — | 335,871.7 ns | **94,775.0 ns** | **3.54×** | 80 B / **0 B** |
+| `Take(Range)` | 100,000 | — | 782,094.3 ns | **369,774.1 ns** | **2.12×** | 400,723 B / **400,041 B** |
+| `SkipLast` (`SequenceInfo` fast-path) | 100,000 | — | 343,077.6 ns | **2.05 ns** | **O(1)** | 136 B / **0 B** |
+| `DefaultIfEmpty` | 100,000 | — | 12.71 ns | **6.24 ns** | **2.04×** | 48 B / **0 B** |
+| `DistinctBy` | 100,000 | — | 562,914.2 ns | **268,873.9 ns** | **2.09×** | 6,024 B / **6,000 B** |
+| `UnionBy` | 100,000 | — | 1,584,260.7 ns | **1,134,988.7 ns** | **1.40×** | 13,024 B / **12,984 B** |
+| `Intersect` | 100,000 | — | 1,516,822.7 ns | **1,167,910.5 ns** | **1.30×** | 1,740,470 B / 1,740,543 B |
+| `Where` + `Count` | 100,000 | 379,706.5 ns | 365,836.8 ns | 370,001.2 ns | 0.99× | 0 B / 0 B |
+
+#### Aggregations, Joins, Grouping & Materialization (`Short`)
+
+| Scenario | N | Manual Loop | System.Linq | VeloLinq | Speedup vs System.Linq | Allocated (Sys / Velo) |
+|---|---:|---:|---:|---:|---:|---:|
+| `SortedMin` (`SequenceInfo` fast-path) | 100,000 | 1.32 ns | 3,916.9 ns | **1.77 ns** | **O(1)** | 0 B / **0 B** |
+| `LongCount` (`SequenceInfo` fast-path) | 100,000 | — | 25,185.7 ns | **1.50 ns** | **O(1)** | 0 B / **0 B** |
+| `Any` | 100,000 | 1.52 ns | 3.03 ns | **2.27 ns** | **1.33×** | 0 B / **0 B** |
+| `First` | 100,000 | 1.77 ns | 3.36 ns | **2.29 ns** | **1.47×** | 0 B / **0 B** |
+| `FirstOrDefault` | 100,000 | — | 2.28 ns | **1.27 ns** | **1.80×** | 0 B / **0 B** |
+| `Sum` (`int?` selector) | 1,000 | — | 9,515.3 ns | **1,999.5 ns** | **4.76×** | 0 B / **0 B** |
+| `Average` (`int?` selector) | 100,000 | — | 1,134,854.9 ns | **464,751.6 ns** | **2.44×** | 0 B / **0 B** |
+| `GroupBy` | 100,000 | — | 1,256.92 us | **1,050.16 us** | **1.20×** | 1,036.20 KB / 1,036.43 KB |
+| `Join` | 100,000 | — | 845,072.3 us | **555,915.1 us** | **1.52×** | 1,587.70 KB / 1,591.46 KB |
+| `LeftJoin` | 100,000 | — | 671.49 ms | **440.74 ms** | **1.52×** | 1,084,208 B / 1,086,384 B |
+| `RightJoin` | 100,000 | — | 695.32 ms | **485.02 ms** | **1.43×** | 1,084,208 B / 1,086,464 B |
+| `FullJoin` | 100,000 | — | 696.11 ms | **480.96 ms** | **1.45×** | 1,091,600 B / 1,093,760 B |
+| `ToArray` (`ArrayMaterialization`) | 100,000 | 857.9 us | 500.2 us | **494.5 us** | **1.01×** | 301.04 KB / **260.62 KB** |
+| `ToDictionary` (`KeyValuePair`) | 100,000 | — | 3,163.5 us | **2,916.5 us** | **1.08×** | 2,970.73 KB / **2,970.68 KB** |
+
+> **Note**: In raw dense-array numeric reductions (`Sum`, `Average`, `Min`, `Max` without predicates/selectors) and `Order` on `int[]`, `System.Linq` currently uses runtime-internal SIMD/timsort fast paths that will be targeted in upcoming VeloLinq releases.
+
+---
+
+### Full Benchmark Results (Pending Full Run)
+
+> **Job**: `DefaultJob` | Sizes: `10 .. 1,000,000` / `100 .. 100,000`
+
+#### Pipelines, Set Operators & Type Conversions (`Full`)
+
+| Scenario | N | Manual Loop | System.Linq | VeloLinq | Speedup vs System.Linq | Allocated (Sys / Velo) |
+|---|---:|---:|---:|---:|---:|---:|
+| `Select` + `Sum` | — | — | — | — | — | — / — |
+| `ArrayPipeline` (`Where` + `Select`, structs) | — | — | — | — | — | — / — |
+| `Skip` + `Take` + `Sum` | — | — | — | — | — | — / — |
+| `Zip` | — | — | — | — | — | — / — |
+| `Zip` (3 sequences) | — | — | — | — | — | — / — |
+| `Index` | — | — | — | — | — | — / — |
+| `OfType<T>` | — | — | — | — | — | — / — |
+| `Cast<T>` | — | — | — | — | — | — / — |
+| `Take(Range)` | — | — | — | — | — | — / — |
+| `SkipLast` | — | — | — | — | — | — / — |
+| `DefaultIfEmpty` | — | — | — | — | — | — / — |
+| `DistinctBy` | — | — | — | — | — | — / — |
+| `UnionBy` | — | — | — | — | — | — / — |
+| `Intersect` | — | — | — | — | — | — / — |
+| `Where` + `Count` | — | — | — | — | — | — / — |
+
+#### Aggregations, Joins, Grouping & Materialization (`Full`)
+
+| Scenario | N | Manual Loop | System.Linq | VeloLinq | Speedup vs System.Linq | Allocated (Sys / Velo) |
+|---|---:|---:|---:|---:|---:|---:|
+| `SortedMin` | — | — | — | — | — | — / — |
+| `LongCount` | — | — | — | — | — | — / — |
+| `Any` | — | — | — | — | — | — / — |
+| `First` | — | — | — | — | — | — / — |
+| `FirstOrDefault` | — | — | — | — | — | — / — |
+| `Sum` (`int?` selector) | — | — | — | — | — | — / — |
+| `Average` (`int?` selector) | — | — | — | — | — | — / — |
+| `GroupBy` | — | — | — | — | — | — / — |
+| `Join` | — | — | — | — | — | — / — |
+| `LeftJoin` | — | — | — | — | — | — / — |
+| `RightJoin` | — | — | — | — | — | — / — |
+| `FullJoin` | — | — | — | — | — | — / — |
+| `ToArray` (`ArrayMaterialization`) | — | — | — | — | — | — / — |
+| `ToDictionary` (`KeyValuePair`) | — | — | — | — | — | — / — |
+
+---
 
 ## Tests
 
-The repository includes an xUnit test project. API coverage and compatibility tests are being expanded alongside the implementation.
+```powershell
+dotnet test VeloLinq/VeloLinq.slnx
+```
+
+The xUnit suite in `VeloLinq.Tests` verifies operator semantics, edge cases, randomized differential parity against `System.Linq`, and `.NET 11` `System.Linq.Enumerable` API & overload coverage.

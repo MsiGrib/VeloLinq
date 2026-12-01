@@ -1,4 +1,4 @@
-﻿using VeloLinq.Interfaces;
+using VeloLinq.Interfaces;
 
 namespace VeloLinq.Benchmark.Shared;
 

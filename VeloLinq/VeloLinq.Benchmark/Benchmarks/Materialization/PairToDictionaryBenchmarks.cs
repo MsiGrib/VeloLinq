@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Materialization;
@@ -9,10 +10,10 @@ namespace VeloLinq.Benchmark.Benchmarks.Materialization;
 [CategoriesColumn]
 public class PairToDictionaryBenchmarks
 {
-    private KeyValuePair<string, int>[] _pairs = Array.Empty<KeyValuePair<string, int>>();
-    private (string Key, int Value)[] _tuples = Array.Empty<(string Key, int Value)>();
+    private KeyValuePair<string, int>[] _pairs = [];
+    private (string Key, int Value)[] _tuples = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]

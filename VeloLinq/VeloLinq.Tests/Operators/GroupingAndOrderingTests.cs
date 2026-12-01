@@ -1,4 +1,7 @@
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Operators;
+using VeloLinq.Structures.Sources;
 
 namespace VeloLinq.Tests.Operators;
 
@@ -56,8 +59,8 @@ public class GroupingAndOrderingTests
     {
         string?[] values = ["a", null, "b", "aa", null, "bb", "a"];
 
-        var expected = values.GroupBy(static value => value?[0]).Select(static group => (group.Key, Items: group.ToArray())).ToArray();
-        var actual = values.AsVelo().GroupBy(static value => value?[0]).Select(static group => (group.Key, Items: group.ToArray())).ToArray();
+        (char? Key, string?[] Items)[] expected = values.GroupBy(static value => value?[0]).Select(static group => (group.Key, Items: group.ToArray())).ToArray();
+        (char? Key, string?[] Items)[] actual = values.AsVelo().GroupBy(static value => value?[0]).Select(static group => (group.Key, Items: group.ToArray())).ToArray();
         Assert.Equal(expected.Length, actual.Length);
         for (int i = 0; i < expected.Length; i++)
         {
@@ -65,13 +68,13 @@ public class GroupingAndOrderingTests
             Assert.Equal(expected[i].Items, actual[i].Items);
         }
 
-        var expectedResultGroups = values.GroupBy(static value => value?[0], static (key, group) => (key, Count: group.Count())).ToArray();
-        var actualResultGroups = values.AsVelo().GroupBy(static value => value?[0], static (key, group) => (key, Count: group.Count())).ToArray();
+        (char? key, int Count)[] expectedResultGroups = values.GroupBy(static value => value?[0], static (key, group) => (key, Count: group.Count())).ToArray();
+        (char? key, int Count)[] actualResultGroups = values.AsVelo().GroupBy(static value => value?[0], static (key, group) => (key, Count: group.Count())).ToArray();
         Assert.Equal(expectedResultGroups, actualResultGroups);
 
-        var expectedElementGroups = values.GroupBy(static value => value?[0], static value => value?.Length ?? 0,
+        (char? key, int Sum)[] expectedElementGroups = values.GroupBy(static value => value?[0], static value => value?.Length ?? 0,
             static (key, group) => (key, Sum: group.Sum())).ToArray();
-        var actualElementGroups = values.AsVelo().GroupBy(static value => value?[0], static value => value?.Length ?? 0,
+        (char? key, int Sum)[] actualElementGroups = values.AsVelo().GroupBy(static value => value?[0], static value => value?.Length ?? 0,
             static (key, group) => (key, Sum: group.Sum())).ToArray();
         Assert.Equal(expectedElementGroups, actualElementGroups);
 
@@ -102,24 +105,24 @@ public class GroupingAndOrderingTests
             new(null, 13, 13)
         ];
 
-        var expectedJoin = outer.Join(inner, static x => x.Category, static y => y.Category,
+        (int, int)[] expectedJoin = outer.Join(inner, static x => x.Category, static y => y.Category,
             static (x, y) => (x.Id, y.Id)).ToArray();
-        var actualJoin = outer.AsVelo().Join(inner, static x => x.Category, static y => y.Category,
+        (int, int)[] actualJoin = outer.AsVelo().Join(inner, static x => x.Category, static y => y.Category,
             static (x, y) => (x.Id, y.Id)).ToArray();
         Assert.Equal(expectedJoin, actualJoin);
 
         // .NET 11 tuple-returning Join overload (without an explicit result selector).
-        var expectedJoinPairs = outer.Join(inner, static x => x.Category, static y => y.Category).ToArray();
-        var actualJoinPairs = outer.AsVelo().Join(inner, static x => x.Category, static y => y.Category).ToArray();
+        (Entry Outer, Entry Inner)[] expectedJoinPairs = outer.Join(inner, static x => x.Category, static y => y.Category).ToArray();
+        (Entry Outer, Entry Inner)[] actualJoinPairs = outer.AsVelo().Join(inner, static x => x.Category, static y => y.Category).ToArray();
         Assert.Equal(expectedJoinPairs, actualJoinPairs);
-        var actualJoinPairsFromVeloInner = outer.AsVelo()
+        (Entry Outer, Entry Inner)[] actualJoinPairsFromVeloInner = outer.AsVelo()
             .Join(inner.AsVelo(), static x => x.Category, static y => y.Category).ToArray();
         Assert.Equal(expectedJoinPairs, actualJoinPairsFromVeloInner);
 
         // .NET 11 GroupJoin overload without a result selector returns IGrouping<TOuter,TInner>.
         // Its Key is the complete outer element (not the join key).
-        var expectedGroupJoinPairs = outer.GroupJoin(inner, static x => x.Category, static y => y.Category).ToArray();
-        var actualGroupJoinPairs = outer.AsVelo().GroupJoin(inner, static x => x.Category, static y => y.Category).ToArray();
+        IGrouping<Entry, Entry>[] expectedGroupJoinPairs = outer.GroupJoin(inner, static x => x.Category, static y => y.Category).ToArray();
+        IGrouping<Entry, Entry>[] actualGroupJoinPairs = outer.AsVelo().GroupJoin(inner, static x => x.Category, static y => y.Category).ToArray();
         Assert.Equal(expectedGroupJoinPairs.Length, actualGroupJoinPairs.Length);
         for (int i = 0; i < expectedGroupJoinPairs.Length; i++)
         {
@@ -127,7 +130,7 @@ public class GroupingAndOrderingTests
             Assert.Equal(expectedGroupJoinPairs[i].ToArray(), actualGroupJoinPairs[i].ToArray());
         }
 
-        var actualGroupJoinPairsFromVeloInner = outer.AsVelo()
+        IGrouping<Entry, Entry>[] actualGroupJoinPairsFromVeloInner = outer.AsVelo()
             .GroupJoin(inner.AsVelo(), static x => x.Category, static y => y.Category).ToArray();
         Assert.Equal(expectedGroupJoinPairs.Length, actualGroupJoinPairsFromVeloInner.Length);
         for (int i = 0; i < expectedGroupJoinPairs.Length; i++)
@@ -136,9 +139,9 @@ public class GroupingAndOrderingTests
             Assert.Equal(expectedGroupJoinPairs[i].ToArray(), actualGroupJoinPairsFromVeloInner[i].ToArray());
         }
 
-        var expectedGroupJoin = outer.GroupJoin(inner, static x => x.Category, static y => y.Category,
+        (int Id, int[] Ids)[] expectedGroupJoin = outer.GroupJoin(inner, static x => x.Category, static y => y.Category,
             static (x, group) => (x.Id, Ids: group.Select(static item => item.Id).ToArray())).ToArray();
-        var actualGroupJoin = outer.AsVelo().GroupJoin(inner, static x => x.Category, static y => y.Category,
+        (int Id, int[] Ids)[] actualGroupJoin = outer.AsVelo().GroupJoin(inner, static x => x.Category, static y => y.Category,
             static (x, group) => (x.Id, Ids: group.Select(static item => item.Id).ToArray())).ToArray();
         Assert.Equal(expectedGroupJoin.Length, actualGroupJoin.Length);
         for (int i = 0; i < expectedGroupJoin.Length; i++)
@@ -147,7 +150,7 @@ public class GroupingAndOrderingTests
             Assert.Equal(expectedGroupJoin[i].Ids, actualGroupJoin[i].Ids);
         }
 
-        var actualGroupJoinFromVeloInner = outer.AsVelo().GroupJoin(inner.AsVelo(),
+        (int Id, int[] Ids)[] actualGroupJoinFromVeloInner = outer.AsVelo().GroupJoin(inner.AsVelo(),
             static x => x.Category, static y => y.Category,
             static (x, group) => (x.Id, Ids: group.Select(static item => item.Id).ToArray())).ToArray();
         Assert.Equal(expectedGroupJoin.Length, actualGroupJoinFromVeloInner.Length);
@@ -157,7 +160,7 @@ public class GroupingAndOrderingTests
             Assert.Equal(expectedGroupJoin[i].Ids, actualGroupJoinFromVeloInner[i].Ids);
         }
 
-        Assert.Empty(Array.Empty<int>().AsVelo().Join(new[] { 1, 2 }, static x => x, static y => y, static (x, y) => x).ToArray());
+        Assert.Empty(Array.Empty<int>().AsVelo().Join([1, 2], static x => x, static y => y, static (x, y) => x).ToArray());
     }
 
     [Fact]
@@ -180,7 +183,7 @@ public class GroupingAndOrderingTests
     [Fact]
     public void NonGenericEnumerable_AsVeloSupportsCastAndOfType()
     {
-        System.Collections.ArrayList values = new() { 1, "skip", 2, null, 3 };
+        System.Collections.ArrayList values = [1, "skip", 2, null, 3];
 
         Assert.Equal(System.Linq.Enumerable.OfType<int>(values), values.AsVelo().OfType<int>().ToArray());
         Assert.Equal(System.Linq.Enumerable.Cast<int>(values).Take(1), values.AsVelo().Cast<int>().Take(1).ToArray());
@@ -191,7 +194,7 @@ public class GroupingAndOrderingTests
     [Fact]
     public void CountOnOrderByAndGroupByResult_DoesNotInvokeResultSelectors()
     {
-        IEnumerable<int> Values()
+        static IEnumerable<int> Values()
         {
             yield return 3;
             yield return 1;
@@ -202,7 +205,7 @@ public class GroupingAndOrderingTests
         int orderKeyCalls = 0;
         int groupResultCalls = 0;
 
-        var ordered = Values().AsVelo().OrderBy(value =>
+        VeloSequence<int, OrderedSource<int, EnumerableSource<int>, EnumerableEnumerator<int>, OrderByComparer<int, int>>, OrderedEnumerator<int, EnumerableSource<int>, EnumerableEnumerator<int>, OrderByComparer<int, int>>> ordered = Values().AsVelo().OrderBy(value =>
         {
             orderKeyCalls++;
             return value;
@@ -211,7 +214,7 @@ public class GroupingAndOrderingTests
         Assert.Equal(4, ordered.Count());
         Assert.Equal(0, orderKeyCalls);
 
-        var grouped = Values().AsVelo().GroupBy(
+        VeloSequence<(int key, int Count), GroupByResultSource<int, int, int, (int key, int Count), EnumerableSource<int>, EnumerableEnumerator<int>>, GroupByResultEnumerator<int, int, int, (int key, int Count), EnumerableEnumerator<int>>> grouped = Values().AsVelo().GroupBy(
             static value => value % 2,
             (key, group) =>
             {

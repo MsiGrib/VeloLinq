@@ -1,4 +1,4 @@
-﻿using VeloLinq.Interfaces;
+using VeloLinq.Interfaces;
 using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Sources;
@@ -16,7 +16,7 @@ public readonly struct MetadataSource<T, TSource, TEnumerator> : IVeloSource<T, 
 
     public TEnumerator GetEnumerator()
         => _source.GetEnumerator();
-    
+
     public int Count()
         => _source.Count();
 }

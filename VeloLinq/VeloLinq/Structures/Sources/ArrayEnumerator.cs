@@ -1,4 +1,4 @@
-﻿using VeloLinq.Interfaces;
+using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Sources;
 
@@ -7,7 +7,7 @@ public struct ArrayEnumerator<T> : IVeloEnumerator<T>
     private readonly T[] _items;
     private int _index;
 
-    public T Current => _items[_index];
+    public readonly T Current => _items[_index];
 
     internal ArrayEnumerator(T[] items)
     {
@@ -31,5 +31,5 @@ public struct ArrayEnumerator<T> : IVeloEnumerator<T>
         return false;
     }
 
-    public void Dispose() { }
+    public readonly void Dispose() { }
 }

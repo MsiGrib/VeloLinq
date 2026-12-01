@@ -1,16 +1,34 @@
 ﻿<Project Sdk="Microsoft.NET.Sdk">
 
-	<PropertyGroup>
-		<TargetFramework>net11.0</TargetFramework>
-		<ImplicitUsings>enable</ImplicitUsings>
-		<Nullable>enable</Nullable>
-		<Optimize>true</Optimize>
-		<IsPackable>true</IsPackable>
-		<PackageId>VeloLinq</PackageId>
-		<Version></Version>
-		<Description></Description>
-		<GenerateDocumentationFile>true</GenerateDocumentationFile>
-		<NoWarn>$(NoWarn);1591</NoWarn>
-	</PropertyGroup>
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <Nullable>enable</Nullable>
+        <Optimize>true</Optimize>
+        <IsPackable>true</IsPackable>
+        <PackageId>VeloLinq</PackageId>
+        <Version>0.1.0</Version>
+        <Authors>Maksim MsiGrib</Authors>
+        <Copyright>Copyright (c) 2026 Maksim MsiGrib</Copyright>
+        <Description>High-performance, low-allocation LINQ to Objects library for .NET 11 built on value-type sequences, struct enumerators, and structural metadata.</Description>
+        <PackageTags>linq;linq-to-objects;performance;zero-allocation;value-type;span;dotnet11</PackageTags>
+        <PackageLicenseExpression>MIT</PackageLicenseExpression>
+        <PackageProjectUrl>https://github.com/MsiGrib/VeloLinq</PackageProjectUrl>
+        <RepositoryUrl>https://github.com/MsiGrib/VeloLinq.git</RepositoryUrl>
+        <RepositoryType>git</RepositoryType>
+        <PackageReadmeFile>README.md</PackageReadmeFile>
+        <IncludeSymbols>true</IncludeSymbols>
+        <SymbolPackageFormat>snupkg</SymbolPackageFormat>
+        <EmbedUntrackedSources>true</EmbedUntrackedSources>
+        <Deterministic>true</Deterministic>
+        <ContinuousIntegrationBuild Condition="'$(CI)' == 'true'">true</ContinuousIntegrationBuild>
+        <GenerateDocumentationFile>true</GenerateDocumentationFile>
+        <NoWarn>$(NoWarn);1591</NoWarn>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <None Include="..\..\README.md" Pack="true" PackagePath="\" />
+        <None Include="..\..\LICENSE" Pack="true" PackagePath="\" />
+    </ItemGroup>
 
 </Project>

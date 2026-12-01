@@ -31,22 +31,3 @@ public readonly struct EnumerableSource<T> : IVeloSource<T, EnumerableEnumerator
         return System.Linq.Enumerable.Count(_source);
     }
 }
-
-public struct EnumerableEnumerator<T> : IVeloEnumerator<T>
-{
-    private IEnumerator<T>? _inner;
-
-    public T Current => _inner!.Current;
-
-    internal EnumerableEnumerator(IEnumerator<T> inner)
-        => _inner = inner;
-
-    public bool MoveNext()
-        => _inner!.MoveNext();
-
-    public void Dispose()
-    {
-        _inner?.Dispose();
-        _inner = null;
-    }
-}

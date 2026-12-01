@@ -1,5 +1,6 @@
 using System.Collections;
 using BenchmarkDotNet.Attributes;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
@@ -7,17 +8,17 @@ namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
 [MemoryDiagnoser]
 public class FactoriesAndTypeConversionBenchmarks
 {
-    private ArrayList _integers = new();
-    private ArrayList _mixed = new();
+    private ArrayList _integers = [];
+    private ArrayList _mixed = [];
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]
     public void Setup()
     {
-        _integers = new ArrayList(N);
-        _mixed = new ArrayList(N * 2);
+        _integers = [with(N)];
+        _mixed = [with(N * 2)];
         for (int i = 0; i < N; i++)
         {
             _integers.Add(i);
@@ -28,7 +29,9 @@ public class FactoriesAndTypeConversionBenchmarks
         if (SystemEmptyCount() != VeloEmptyCount()
             || SystemCastSum() != VeloCastSum()
             || SystemOfTypeSum() != VeloOfTypeSum())
+        {
             throw new InvalidOperationException("Factory/type-conversion benchmark implementations returned different results.");
+        }
     }
 
     [Benchmark(Baseline = true)]

@@ -1,6 +1,7 @@
 using VeloLinq.Extensions;
 using VeloLinq.Interfaces;
 using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Sources;
 using VeloLinq.Tests.Shared;
 
 namespace VeloLinq.Tests.OverloadCoverage;
@@ -16,16 +17,16 @@ public sealed class SpanOverloadCoverageTests
     public void SpanProjectionFilteringAndNumericOverloads_AreInvocableAndMatchLinq()
     {
         ReadOnlySpan<int> values = [1, 2, 3];
-        var sequence = values.AsVelo();
+        VeloSpanSequence<int, SpanSource<int>, SpanEnumerator<int>> sequence = values.AsVelo();
         ISelector<int, int> interfaceSelector = new MultiplyByTwo();
         var structSelector = VeloSelector.Create<int, int, MultiplyByTwo>(new MultiplyByTwo());
 
-        Assert.Equal(new[] { 2 }, sequence.Where(new IsEven()).ToArray());
-        Assert.Equal(new[] { 2 }, sequence.Where(static value => value % 2 == 0).ToArray());
+        Assert.Equal([2], sequence.Where(new IsEven()).ToArray());
+        Assert.Equal([2], sequence.Where(static value => value % 2 == 0).ToArray());
 
-        Assert.Equal(new[] { 2, 4, 6 }, sequence.Select(structSelector).ToArray());
-        Assert.Equal(new[] { 2, 4, 6 }, sequence.Select(interfaceSelector).ToArray());
-        Assert.Equal(new[] { 3, 6, 9 }, sequence.Select(static value => value * 3).ToArray());
+        Assert.Equal([2, 4, 6], sequence.Select(structSelector).ToArray());
+        Assert.Equal([2, 4, 6], sequence.Select(interfaceSelector).ToArray());
+        Assert.Equal([3, 6, 9], sequence.Select(static value => value * 3).ToArray());
 
         Assert.Equal(3, sequence.Count());
         Assert.Equal(1, sequence.Count(new IsEven()));
@@ -59,8 +60,8 @@ public sealed class SpanOverloadCoverageTests
     {
         ReadOnlySpan<int> values = [1, 2, 3];
         ReadOnlySpan<int> empty = [];
-        var sequence = values.AsVelo();
-        var emptySequence = empty.AsVelo();
+        VeloSpanSequence<int, SpanSource<int>, SpanEnumerator<int>> sequence = values.AsVelo();
+        VeloSpanSequence<int, SpanSource<int>, SpanEnumerator<int>> emptySequence = empty.AsVelo();
 
         Assert.True(sequence.Any());
         Assert.True(sequence.Any(new IsEven()));
@@ -95,9 +96,9 @@ public sealed class SpanOverloadCoverageTests
         ReadOnlySpan<int> values = [1, 2, 3];
         ReadOnlySpan<int> empty = [];
         ReadOnlySpan<int> one = [2];
-        var sequence = values.AsVelo();
-        var emptySequence = empty.AsVelo();
-        var singleSequence = one.AsVelo();
+        VeloSpanSequence<int, SpanSource<int>, SpanEnumerator<int>> sequence = values.AsVelo();
+        VeloSpanSequence<int, SpanSource<int>, SpanEnumerator<int>> emptySequence = empty.AsVelo();
+        VeloSpanSequence<int, SpanSource<int>, SpanEnumerator<int>> singleSequence = one.AsVelo();
 
         Assert.Equal(3L, sequence.LongCount());
         Assert.Equal(1L, sequence.LongCount(new IsEven()));
@@ -130,7 +131,7 @@ public sealed class SpanOverloadCoverageTests
 
         Assert.Equal(1, sequence.MinBy(static value => value));
         Assert.Equal(3, sequence.MaxBy(static value => value));
-        Assert.Equal(new[] { 2, 3 }, sequence.Skip(1).ToArray());
-        Assert.Equal(new[] { 1, 2 }, sequence.Take(2).ToArray());
+        Assert.Equal([2, 3], sequence.Skip(1).ToArray());
+        Assert.Equal([1, 2], sequence.Take(2).ToArray());
     }
 }

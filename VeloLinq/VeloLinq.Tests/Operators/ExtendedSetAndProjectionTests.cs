@@ -1,4 +1,7 @@
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Abstractions;
+using VeloLinq.Structures.Operators;
+using VeloLinq.Structures.Sources;
 
 namespace VeloLinq.Tests.Operators;
 
@@ -21,7 +24,7 @@ public class ExtendedSetAndProjectionTests
         Assert.Empty(Array.Empty<int>().AsVelo().SelectMany(static value => new[] { value }).ToArray());
 
         int[] indexedExpected = values.SelectMany((value, index) => Enumerable.Range(value, index + 1)).ToArray();
-        var indexed = values.AsVelo().SelectMany((value, index) => Enumerable.Range(value, index + 1));
+        VeloSequence<int, IndexedSelectManySource<int, int, int, ArraySource<int>, ArrayEnumerator<int>>, IndexedSelectManyEnumerator<int, int, int, ArrayEnumerator<int>>> indexed = values.AsVelo().SelectMany((value, index) => Enumerable.Range(value, index + 1));
         Assert.Equal(indexedExpected, indexed.ToArray());
         Assert.Equal(indexedExpected, indexed.ToArray()); // each enumeration starts its index at zero
     }
@@ -45,10 +48,10 @@ public class ExtendedSetAndProjectionTests
         Assert.Equal(first.Intersect(second), first.AsVelo().Intersect(second).ToArray());
         Assert.Equal(first.Union(second), first.AsVelo().Union(second).ToArray());
         Assert.Equal(first.DistinctBy(static value => value % 3), first.AsVelo().DistinctBy(static value => value % 3).ToArray());
-        Assert.Equal(first.ExceptBy(new[] { 1, 3 }, static value => value % 5), first.AsVelo().ExceptBy(new[] { 1, 3 }, static value => value % 5).ToArray());
-        Assert.Equal(first.IntersectBy(new[] { 1, 3 }, static value => value % 5), first.AsVelo().IntersectBy(new[] { 1, 3 }, static value => value % 5).ToArray());
+        Assert.Equal(first.ExceptBy([1, 3], static value => value % 5), first.AsVelo().ExceptBy([1, 3], static value => value % 5).ToArray());
+        Assert.Equal(first.IntersectBy([1, 3], static value => value % 5), first.AsVelo().IntersectBy([1, 3], static value => value % 5).ToArray());
         Assert.Equal(first.UnionBy(second, static value => value % 5), first.AsVelo().UnionBy(second, static value => value % 5).ToArray());
-        Assert.Equal(new[] { "a", "B", "C" }, new[] { "a", "A", "B" }.AsVelo().Union(new[] { "b", "C" }, StringComparer.OrdinalIgnoreCase).ToArray());
+        Assert.Equal(new[] { "a", "B", "C" }, new[] { "a", "A", "B" }.AsVelo().Union(["b", "C"], StringComparer.OrdinalIgnoreCase).ToArray());
     }
 
     [Fact]
@@ -67,7 +70,7 @@ public class ExtendedSetAndProjectionTests
     public void EnumerableAdapterAndIndexOverloads_WorkForFromEndIndexes()
     {
         IEnumerable<int> enumerable = YieldValues();
-        Assert.Equal(new[] { 1, 2, 3, 4 }, enumerable.AsVelo().ToArray());
+        Assert.Equal([1, 2, 3, 4], enumerable.AsVelo().ToArray());
         Assert.Equal(4, enumerable.AsVelo().ElementAt(^1));
         Assert.Equal(3, enumerable.AsVelo().ElementAt(^2));
         Assert.Equal(-1, enumerable.AsVelo().ElementAtOrDefault(^5, -1));

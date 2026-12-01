@@ -7,8 +7,8 @@ namespace VeloLinq.Benchmark.Benchmarks.Aggregations;
 [MemoryDiagnoser]
 public class FirstBenchmarks
 {
-    private int[] _data = Array.Empty<int>();
-    [Params(10, 100, 1_000, 10_000, 100_000, 1_000_000)]
+    private int[] _data = [];
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.ExtendedSizes))]
     public int N { get; set; }
     [GlobalSetup]
     public void Setup()
@@ -22,7 +22,11 @@ public class FirstBenchmarks
     public int ManualFor()
     {
         for (int i = 0; i < _data.Length; i++)
-            if (_data[i] > 0) return _data[i];
+        {
+            if (_data[i] > 0)
+                return _data[i];
+        }
+
         throw new InvalidOperationException();
     }
     [Benchmark]

@@ -37,7 +37,7 @@ public class ExtendedOperatorsTests
         Assert.Equal(first.Append(4), first.AsVelo().Append(4).ToArray());
         Assert.Equal(first.Prepend(0), first.AsVelo().Prepend(0).ToArray());
         Assert.Equal(first.Concat(second), first.AsVelo().Concat(second.AsVelo()).ToArray());
-        Assert.Equal(new[] { 9 }, Array.Empty<int>().AsVelo().DefaultIfEmpty(9).ToArray());
+        Assert.Equal([9], Array.Empty<int>().AsVelo().DefaultIfEmpty(9).ToArray());
         Assert.Equal(first, first.AsVelo().DefaultIfEmpty(9).ToArray());
         Assert.Equal(4, first.AsVelo().Append(4).Count());
     }
@@ -61,7 +61,7 @@ public class ExtendedOperatorsTests
 
         Assert.Equal(first.Zip(second, static (a, b) => a + b), first.AsVelo().Zip(second.AsVelo(), static (a, b) => a + b).ToArray());
         Assert.Equal(first.Chunk(2).SelectMany(static chunk => chunk), first.AsVelo().Chunk(2).ToArray().SelectMany(static chunk => chunk).ToArray());
-        Assert.Equal(new[] { new[] { 1, 2 }, new[] { 3, 4 }, new[] { 5 } }, first.AsVelo().Chunk(2).ToArray());
+        Assert.Equal([[1, 2], [3, 4], [5]], first.AsVelo().Chunk(2).ToArray());
         Assert.Throws<ArgumentOutOfRangeException>(() => first.AsVelo().Chunk(0));
     }
 }

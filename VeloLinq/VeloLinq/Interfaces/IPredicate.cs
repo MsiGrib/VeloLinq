@@ -1,4 +1,4 @@
-﻿namespace VeloLinq.Interfaces;
+namespace VeloLinq.Interfaces;
 
 public interface IPredicate<in T>
 {

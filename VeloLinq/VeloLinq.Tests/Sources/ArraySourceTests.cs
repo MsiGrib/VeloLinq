@@ -1,10 +1,10 @@
-﻿using VeloLinq.Extensions;
+using VeloLinq.Extensions;
 
 namespace VeloLinq.Tests.Sources;
 
 public class ArraySourceTests
 {
-    private static readonly int[] sourceArray = [1, 2, 3, 4];
+    private static readonly int[] s_sourceArray = [1, 2, 3, 4];
 
     [Fact]
     public void AsVelo_EnumeratesArray()
@@ -19,7 +19,7 @@ public class ArraySourceTests
     [Fact]
     public void AsVelo_ReportsExactCount()
     {
-        int count = sourceArray.AsVelo().Count();
+        int count = s_sourceArray.AsVelo().Count();
 
         Assert.Equal(4, count);
     }

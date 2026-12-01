@@ -1,4 +1,4 @@
-﻿using VeloLinq.Extensions;
+using VeloLinq.Extensions;
 using VeloLinq.Structures.Abstractions;
 using VeloLinq.Tests.Shared;
 
@@ -14,7 +14,7 @@ public class SelectTests
             .Select(VeloSelector.Create<int, int, MultiplyByTwo>(new MultiplyByTwo()))
             .ToArray();
 
-        Assert.Equal(new[] { 2, 4, 6 }, result);
+        Assert.Equal([2, 4, 6], result);
     }
 
     [Fact]
@@ -36,7 +36,7 @@ public class SelectTests
             .Select(static value => value * 2)
             .ToArray();
 
-        Assert.Equal(new[] { 2, 4, 6 }, result);
+        Assert.Equal([2, 4, 6], result);
     }
 
     [Fact]
@@ -63,6 +63,6 @@ public class SelectTests
             .Select(VeloSelector.Create<int, int, MultiplyByTwo>(new MultiplyByTwo()))
             .ToArray();
 
-        Assert.Equal(new[] { 4, 8, 12 }, result);
+        Assert.Equal([4, 8, 12], result);
     }
 }

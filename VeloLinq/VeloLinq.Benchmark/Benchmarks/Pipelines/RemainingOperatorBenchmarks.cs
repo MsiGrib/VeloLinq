@@ -1,5 +1,6 @@
 using BenchmarkDotNet.Attributes;
 using BenchmarkDotNet.Configs;
+using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
 
 namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
@@ -9,14 +10,14 @@ namespace VeloLinq.Benchmark.Benchmarks.Pipelines;
 [CategoriesColumn]
 public class RemainingOperatorBenchmarks
 {
-    private int[] _values = Array.Empty<int>();
-    private int[] _other = Array.Empty<int>();
-    private int[] _single = Array.Empty<int>();
-    private SortRow[] _rows = Array.Empty<SortRow>();
+    private int[] _values = [];
+    private int[] _other = [];
+    private int[] _single = [];
+    private SortRow[] _rows = [];
 
     public readonly record struct SortRow(int Group, int Key);
 
-    [Params(100, 1_000, 10_000, 100_000)]
+    [ParamsSource(typeof(BenchmarkProfiles), nameof(BenchmarkProfiles.StandardSizes))]
     public int N { get; set; }
 
     [GlobalSetup]
@@ -43,7 +44,9 @@ public class RemainingOperatorBenchmarks
             || SystemTryGetNonEnumeratedCount() != VeloTryGetNonEnumeratedCount()
             || !System.Linq.Enumerable.SkipLast(_values, N / 3).SequenceEqual(_values.AsVelo().SkipLast(N / 3).ToArray())
             || !System.Linq.Enumerable.Union(_values, _other).SequenceEqual(_values.AsVelo().Union(_other.AsVelo()).ToArray()))
+        {
             throw new InvalidOperationException("System.Linq and VeloLinq benchmark implementations returned different results.");
+        }
     }
 
     [Benchmark(Baseline = true), BenchmarkCategory("ElementAtOrDefault.Index")]
