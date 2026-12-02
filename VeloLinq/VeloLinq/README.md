@@ -1,9 +1,9 @@
 # VeloLinq
 
-**VeloLinq** is a high-performance, low-allocation **LINQ to Objects** library for **.NET 11**, built on value-type (`struct` / `ref struct`) sequences, struct enumerators, and structural metadata (`SequenceInfo`).
+**VeloLinq** is a high-performance, low-allocation **LINQ to Objects** and **Parallel LINQ (PLINQ)** library for **.NET 11**, built on value-type (`struct` / `ref struct`) sequences, struct enumerators, `ArrayPool<T>` buffers, and structural metadata (`SequenceInfo`).
 
-- **Current**: Full `System.Linq.Enumerable` API parity for `T[]`, `List<T>`, `IEnumerable<T>`, `IEnumerable`, `ReadOnlySpan<T>`, and sequence factories (`Range`, `Repeat`, `Empty`, `Sequence`, `InfiniteSequence`).
-- **Planned**: Parallel LINQ and SIMD-accelerated numeric terminals.
+- **Current**: Full `System.Linq.Enumerable` and `System.Linq.ParallelEnumerable` (PLINQ) API & overload parity for `T[]`, `List<T>`, `IEnumerable<T>`, `IEnumerable`, `ReadOnlySpan<T>`, `Partitioner<T>`/`OrderablePartitioner<T>`, and sequence factories (`Range`, `Repeat`, `Empty`, `Sequence`, `InfiniteSequence`, `VeloParallel`).
+- **Planned**: ...
 
 ## Quick Start
 
@@ -76,6 +76,31 @@ var leftRows = customers
 IEnumerable<int> deferred = numbers.AsVelo().Where(n => n > 3).AsEnumerable();
 ```
 
+### Parallel LINQ (PLINQ)
+
+```csharp
+using System.Collections.Concurrent;
+using System.Threading;
+
+long parallelSum = numbers
+    .AsVeloParallel()
+    .Where(new IsEven())
+    .Select(VeloSelector.Create<int, int, MultiplyByTen>(new MultiplyByTen()))
+    .Sum();
+
+using var cts = new CancellationTokenSource();
+int[] ordered = VeloParallel.Range(1, 50_000)
+    .AsOrdered()
+    .WithDegreeOfParallelism(Environment.ProcessorCount)
+    .WithCancellation(cts.Token)
+    .Where(static x => x % 7 == 0)
+    .Take(5)
+    .ToArray(); // [7, 14, 21, 28, 35]
+
+var bag = new ConcurrentBag<int>();
+Partitioner.Create(numbers, loadBalance: true).AsVeloParallel().ForAll(bag.Add);
+```
+
 ## Benchmark Highlights (`N = 100,000`, `ShortRun`, .NET 11)
 
 | Scenario | System.Linq | VeloLinq | Speedup | Allocated (Sys / Velo) |
@@ -91,5 +116,8 @@ IEnumerable<int> deferred = numbers.AsVelo().Where(n => n > 3).AsEnumerable();
 | `Join` | 845.1 ms | **555.9 ms** | **1.52×** | 1,587.7 KB / 1,591.5 KB |
 | `SkipLast` (`SequenceInfo`) | 343,078 ns | **2.05 ns** | **O(1)** | 136 B / **0 B** |
 | `SortedMin` (`SequenceInfo`) | 3,917 ns | **1.77 ns** | **O(1)** | 0 B / **0 B** |
+| PLINQ `Zip` (`AsOrdered`) | 96,440 ns | **40,160 ns** | **2.40×** | 7.75 KB / **1.08 KB** |
+| PLINQ `Min` + `Max` | 100,002 ns | **54,587 ns** | **1.83×** | 13.73 KB / **2.18 KB** |
+| PLINQ `Aggregate` | 139,025 ns | **105,671 ns** | **1.32×** | 7.24 KB / **1.05 KB** |
 
 Full documentation, examples, and benchmark suite: [github.com/MsiGrib/VeloLinq](https://github.com/MsiGrib/VeloLinq).

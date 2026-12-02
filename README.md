@@ -2,7 +2,7 @@
 
 [![NuGet Version](https://img.shields.io/nuget/v/VeloLinq.svg?style=for-the-badge&logo=nuget&color=004880)](https://www.nuget.org/packages/VeloLinq) [![NuGet Downloads](https://img.shields.io/nuget/dt/VeloLinq.svg?style=for-the-badge&logo=nuget&color=22D3EE)](https://www.nuget.org/packages/VeloLinq) [![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/) [![MIT License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](https://github.com/MsiGrib/VeloLinq/blob/main/LICENSE)
 
-**VeloLinq** is a high-performance **LINQ to Objects** library for **.NET 11**, built on **value-type (`struct` / `ref struct`) sequences, struct enumerators, and structural pipeline metadata (`SequenceInfo`)** to reduce heap allocations and virtual dispatch while preserving familiar `System.Linq` semantics.
+**VeloLinq** is a high-performance **LINQ to Objects** and **Parallel LINQ (PLINQ)** library for **.NET 11**, built on **value-type (`struct` / `ref struct`) sequences, struct enumerators, pooled buffers (`ArrayPool<T>`), and structural pipeline metadata (`SequenceInfo`)** to reduce heap allocations and virtual dispatch while preserving familiar `System.Linq` and `System.Linq.Parallel` semantics.
 
 ---
 
@@ -17,15 +17,17 @@ dotnet add package VeloLinq
 Or via `PackageReference`:
 
 ```xml
-<PackageReference Include="VeloLinq" Version="0.1.0" />
+<PackageReference Include="VeloLinq" Version="0.1.1" />
 ```
 
 ---
 
 ## Scope & Roadmap
 
-- **Current**: Full **LINQ to Objects** (`System.Linq.Enumerable` API & overload parity) for `T[]`, `List<T>`, `IEnumerable<T>`, `IEnumerable`, `ReadOnlySpan<T>`, and sequence factories (`Range`, `Repeat`, `Empty`, `Sequence`, `InfiniteSequence`).
-- **Planned**: **Parallel LINQ** for multi-core in-memory processing, plus SIMD-accelerated numeric terminals.
+- **Current**:
+  - Full **LINQ to Objects** (`System.Linq.Enumerable` API & overload parity) for `T[]`, `List<T>`, `IEnumerable<T>`, `IEnumerable`, `ReadOnlySpan<T>`, and sequence factories (`Range`, `Repeat`, `Empty`, `Sequence`, `InfiniteSequence`).
+  - Full **Parallel LINQ (PLINQ)** (`System.Linq.ParallelEnumerable` API & overload parity) with value-type parallel pipelines via `.AsVeloParallel()`, `VeloParallel` (`Range`, `Repeat`, `Empty`), `Partitioner<T>` / `OrderablePartitioner<T>`, ordering (`AsOrdered`, `OrderBy`, `ThenBy`), query configuration (`WithDegreeOfParallelism`, `WithExecutionMode`, `WithMergeOptions`, `WithCancellation`), and `ForAll`.
+- **Planned**: ...
 
 ---
 
@@ -276,6 +278,67 @@ IEnumerable<int> asEnumerable = scores
     .AsEnumerable();
 ```
 
+### 9. Parallel LINQ (PLINQ)
+
+Use `.AsVeloParallel()`, `VeloParallel`, or `.AsParallel()` on a `VeloSequence` for multi-core value-type execution with `ArrayPool<T>` buffering and full `System.Linq.Parallel` parity:
+
+```csharp
+using System.Collections.Concurrent;
+using System.Threading;
+
+int[] largeNumbers = Enumerable.Range(1, 100_000).ToArray();
+
+// Parallel filtering, projection, and reduction (delegates or zero-allocation struct functors)
+long evenDoubledSum = largeNumbers
+    .AsVeloParallel()
+    .Where(new IsEven())
+    .Select(VeloSelector.Create<int, int, MultiplyByTen>(new MultiplyByTen()))
+    .Sum();
+
+// Ordered parallel execution, DOP configuration, and cancellation
+using var cts = new CancellationTokenSource();
+
+int[] orderedTop = VeloParallel.Range(1, 50_000)
+    .AsOrdered()
+    .WithDegreeOfParallelism(Environment.ProcessorCount)
+    .WithExecutionMode(ParallelExecutionMode.ForceParallelism)
+    .WithCancellation(cts.Token)
+    .Where(static x => x % 7 == 0)
+    .Select(static x => x * 2)
+    .Take(5)
+    .ToArray(); // [14, 28, 42, 56, 70]
+
+// Custom OrderablePartitioner<T> with order preservation
+OrderablePartitioner<int> partitioner = Partitioner.Create(largeNumbers, loadBalance: true);
+int[] partitioned = partitioner
+    .AsVeloParallel()
+    .AsOrdered()
+    .Where(static x => x % 100 == 0)
+    .ToArray();
+
+// Parallel Join, Zip, GroupBy, and side-effect iteration via ForAll
+var parallelPairs = customers
+    .AsVeloParallel()
+    .Join(
+        orders.AsVeloParallel(),
+        static c => c.Id,
+        static o => o.CustomerId,
+        static (c, o) => new { Customer = c.Name, o.Total })
+    .ToArray();
+
+var bag = new ConcurrentBag<int>();
+VeloParallel.Range(1, 100).ForAll(bag.Add);
+
+// Transition back to sequential execution when needed
+int[] sequentialTail = largeNumbers
+    .AsVeloParallel()
+    .AsOrdered()
+    .Where(static x => x % 10 == 0)
+    .AsSequential()
+    .Take(3)
+    .ToArray(); // [10, 20, 30]
+```
+
 ---
 
 ## Benchmarks
@@ -363,6 +426,15 @@ xychart-beta
 
 > **Note**: In raw dense-array numeric reductions (`Sum`, `Average`, `Min`, `Max` without predicates/selectors) and `Order` on `int[]`, `System.Linq` currently uses runtime-internal SIMD/timsort fast paths that will be targeted in upcoming VeloLinq releases.
 
+#### Parallel LINQ (`Short`, Measured)
+
+| Scenario | N | System.Linq.Parallel | VeloLinq PLINQ | Speedup | Allocated (Sys / Velo) |
+|---|---:|---:|---:|---:|---:|
+| `Zip` (`AsOrdered`) | 100,000 | 96.44 us | **40.16 us** | **2.40×** | 7.75 KB / **1.08 KB** |
+| `Min` + `Max` | 100,000 | 100.00 us | **54.59 us** | **1.83×** | 13.73 KB / **2.18 KB** |
+| `Aggregate` (seed factory) | 100,000 | 139.03 us | **105.67 us** | **1.32×** | 7.24 KB / **1.05 KB** |
+| `Join` | 1,000 | 323.06 us | **118.00 us** | **2.74×** | 432.54 KB / **141.47 KB** |
+
 ---
 
 ### Full Benchmark Results (Pending Full Run)
@@ -416,4 +488,4 @@ xychart-beta
 dotnet test VeloLinq/VeloLinq.slnx
 ```
 
-The xUnit suite in `VeloLinq.Tests` verifies operator semantics, edge cases, randomized differential parity against `System.Linq`, and `.NET 11` `System.Linq.Enumerable` API & overload coverage.
+The xUnit suites in `VeloLinq.Tests` and `VeloLinq.Parallel.Tests` verify sequential and parallel operator semantics, edge cases, cancellation, `OrderablePartitioner<T>` ordering, randomized differential parity against `System.Linq` / `System.Linq.Parallel`, and `.NET 11` `System.Linq.Enumerable` + `System.Linq.ParallelEnumerable` API & overload coverage.
