@@ -3,6 +3,13 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates flattened elements produced by an index-aware collection selector and result selector.
+/// </summary>
+/// <typeparam name="T">The type of elements in the outer sequence.</typeparam>
+/// <typeparam name="TCollection">The type of elements in the intermediate projected collections.</typeparam>
+/// <typeparam name="TResult">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TEnumerator">The enumerator type of the outer sequence.</typeparam>
 public struct ParallelIndexedSelectManyEnumerator<T, TCollection, TResult, TEnumerator> : IVeloEnumerator<TResult>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -16,6 +23,7 @@ public struct ParallelIndexedSelectManyEnumerator<T, TCollection, TResult, TEnum
     private int _index;
     private TResult _current;
 
+    /// <inheritdoc />
     public readonly TResult Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -57,6 +65,7 @@ public struct ParallelIndexedSelectManyEnumerator<T, TCollection, TResult, TEnum
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -98,6 +107,7 @@ public struct ParallelIndexedSelectManyEnumerator<T, TCollection, TResult, TEnum
         }
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _inner?.Dispose();

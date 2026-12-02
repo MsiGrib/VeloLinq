@@ -3,6 +3,19 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Represents a sequence source that merges three sequences element-wise using a result selector.
+/// </summary>
+/// <typeparam name="TFirst">The element type of the first sequence.</typeparam>
+/// <typeparam name="TSecond">The element type of the second sequence.</typeparam>
+/// <typeparam name="TThird">The element type of the third sequence.</typeparam>
+/// <typeparam name="TResult">The type of the projected result elements.</typeparam>
+/// <typeparam name="TFirstSource">The source type for the first sequence.</typeparam>
+/// <typeparam name="TFirstEnumerator">The enumerator type for the first sequence.</typeparam>
+/// <typeparam name="TSecondSource">The source type for the second sequence.</typeparam>
+/// <typeparam name="TSecondEnumerator">The enumerator type for the second sequence.</typeparam>
+/// <typeparam name="TThirdSource">The source type for the third sequence.</typeparam>
+/// <typeparam name="TThirdEnumerator">The enumerator type for the third sequence.</typeparam>
 public readonly struct ZipThreeSource<TFirst, TSecond, TThird, TResult,
     TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator, TThirdSource, TThirdEnumerator>
     : IVeloSource<TResult, ZipThreeEnumerator<TFirst, TSecond, TThird, TResult,
@@ -19,6 +32,7 @@ public readonly struct ZipThreeSource<TFirst, TSecond, TThird, TResult,
     private readonly TThirdSource _third;
     private readonly Func<TFirst, TSecond, TThird, TResult> _resultSelector;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -50,6 +64,7 @@ public readonly struct ZipThreeSource<TFirst, TSecond, TThird, TResult,
         _resultSelector = resultSelector;
     }
 
+    /// <inheritdoc />
     public ZipThreeEnumerator<TFirst, TSecond, TThird, TResult,
         TFirstEnumerator, TSecondEnumerator, TThirdEnumerator> GetEnumerator()
     {
@@ -75,6 +90,7 @@ public readonly struct ZipThreeSource<TFirst, TSecond, TThird, TResult,
         }
     }
 
+    /// <inheritdoc />
     public int Count()
     {
         if (Info.ExactCount is int exact)

@@ -3,6 +3,13 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates key-value pairs produced by aggregating elements of a sequence by key.
+/// </summary>
+/// <typeparam name="TSourceItem">The element type of the source sequence.</typeparam>
+/// <typeparam name="TKey">The type of the grouping key.</typeparam>
+/// <typeparam name="TAccumulate">The type of the accumulated value per key.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>
     : IVeloEnumerator<KeyValuePair<TKey, TAccumulate>>
     where TEnumerator : struct, IVeloEnumerator<TSourceItem>
@@ -17,6 +24,7 @@ public struct AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>
     private bool _initialized;
     private bool _sourceDisposed;
 
+    /// <inheritdoc />
     public KeyValuePair<TKey, TAccumulate> Current { get; private set; }
 
     internal AggregateByEnumerator(
@@ -38,6 +46,7 @@ public struct AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>
         Current = default;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         EnsureInitialized();
@@ -96,6 +105,7 @@ public struct AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>
         _source.Dispose();
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         DisposeSource();

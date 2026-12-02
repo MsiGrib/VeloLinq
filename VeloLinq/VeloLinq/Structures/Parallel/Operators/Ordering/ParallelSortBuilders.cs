@@ -2,6 +2,11 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Builds a primary sort key comparer for parallel <c>OrderBy</c> and <c>OrderByDescending</c> operations.
+/// </summary>
+/// <typeparam name="T">The type of elements being sorted.</typeparam>
+/// <typeparam name="TKey">The type of the sort key.</typeparam>
 public readonly struct ParallelOrderByBuilder<T, TKey> : IParallelSortBuilder<T>
 {
     private readonly Func<T, TKey> _keySelector;
@@ -23,6 +28,12 @@ public readonly struct ParallelOrderByBuilder<T, TKey> : IParallelSortBuilder<T>
     }
 }
 
+/// <summary>
+/// Builds a secondary sort key comparer chained after a previous sort builder for parallel <c>ThenBy</c> and <c>ThenByDescending</c> operations.
+/// </summary>
+/// <typeparam name="T">The type of elements being sorted.</typeparam>
+/// <typeparam name="TKey">The type of the secondary sort key.</typeparam>
+/// <typeparam name="TPreviousBuilder">The type of the preceding sort builder.</typeparam>
 public readonly struct ParallelThenByBuilder<T, TKey, TPreviousBuilder> : IParallelSortBuilder<T>
     where TPreviousBuilder : struct, IParallelSortBuilder<T>
 {

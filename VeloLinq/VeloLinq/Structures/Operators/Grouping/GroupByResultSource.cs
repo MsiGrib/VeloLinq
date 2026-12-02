@@ -3,6 +3,15 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Represents a sequence source that groups elements by key and projects a result per group.
+/// </summary>
+/// <typeparam name="T">The element type of the source sequence.</typeparam>
+/// <typeparam name="TKey">The type of the grouping key.</typeparam>
+/// <typeparam name="TElement">The type of elements in each grouping.</typeparam>
+/// <typeparam name="TResult">The type of the projected result for each group.</typeparam>
+/// <typeparam name="TSource">The underlying source type.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public readonly struct GroupByResultSource<T, TKey, TElement, TResult, TSource, TEnumerator>
     : IVeloSource<TResult, GroupByResultEnumerator<T, TKey, TElement, TResult, TEnumerator>>
     where TSource : struct, IVeloSource<T, TEnumerator>
@@ -14,6 +23,7 @@ public readonly struct GroupByResultSource<T, TKey, TElement, TResult, TSource, 
     private readonly Func<TKey, IEnumerable<TElement>, TResult> _resultSelector;
     private readonly IEqualityComparer<TKey>? _comparer;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -40,9 +50,11 @@ public readonly struct GroupByResultSource<T, TKey, TElement, TResult, TSource, 
         _comparer = comparer;
     }
 
+    /// <inheritdoc />
     public GroupByResultEnumerator<T, TKey, TElement, TResult, TEnumerator> GetEnumerator()
         => new(_source.GetEnumerator(), _keySelector, _elementSelector, _resultSelector, _comparer);
 
+    /// <inheritdoc />
     public int Count()
     {
         LookupCache<TKey, TElement> lookup = new(_comparer);

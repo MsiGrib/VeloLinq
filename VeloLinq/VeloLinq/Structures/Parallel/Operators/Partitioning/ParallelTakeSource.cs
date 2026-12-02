@@ -4,6 +4,12 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Represents a parallelizable source that returns a specified number of contiguous elements from the start of a sequence.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TSource">The type of the underlying parallel source.</typeparam>
+/// <typeparam name="TEnumerator">The enumerator type of the underlying parallel source.</typeparam>
 public readonly struct ParallelTakeSource<T, TSource, TEnumerator>
     : IVeloParallelSource<T, ParallelTakeEnumerator<T, TEnumerator>>
     where TSource : struct, IVeloParallelSource<T, TEnumerator>
@@ -15,13 +21,17 @@ public readonly struct ParallelTakeSource<T, TSource, TEnumerator>
 
     private int EffectiveTake => Math.Max(0, _count);
 
+    /// <inheritdoc />
     public SequenceInfo Info => _source.Info.AfterTake(EffectiveTake);
 
+    /// <inheritdoc />
     public bool CanSlice => EffectiveTake == 0
         || (_source.CanSlice && _source.Info.ExactCount.HasValue);
 
+    /// <inheritdoc />
     public bool PreservesIndices => _source.PreservesIndices;
 
+    /// <inheritdoc />
     public int SliceCount => EffectiveTake == 0
         ? 0
         : (_source.CanSlice && _source.Info.ExactCount is int total
@@ -35,6 +45,7 @@ public readonly struct ParallelTakeSource<T, TSource, TEnumerator>
         _options = options;
     }
 
+    /// <inheritdoc />
     public ParallelTakeEnumerator<T, TEnumerator> GetEnumerator()
     {
         int take = EffectiveTake;
@@ -47,11 +58,13 @@ public readonly struct ParallelTakeSource<T, TSource, TEnumerator>
         return new(_source.GetEnumerator(), take);
     }
 
+    /// <inheritdoc />
     public ParallelTakeEnumerator<T, TEnumerator> GetSliceEnumerator(int start, int count)
         => EffectiveTake == 0
             ? new([], 0, 0)
             : new(_source.GetSliceEnumerator(start, count), int.MaxValue);
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
     {
         int take = EffectiveTake;
@@ -97,6 +110,7 @@ public readonly struct ParallelTakeSource<T, TSource, TEnumerator>
         }
     }
 
+    /// <inheritdoc />
     public ParallelTakeEnumerator<T, TEnumerator> GetPartitionEnumerator(int workerId, object? session)
     {
         MaterializedSliceSession<T> slice = (MaterializedSliceSession<T>)session!;
@@ -104,6 +118,7 @@ public readonly struct ParallelTakeSource<T, TSource, TEnumerator>
         return new(slice.Items, start, start + count);
     }
 
+    /// <inheritdoc />
     public int Count()
     {
         if (Info.ExactCount is int exact)

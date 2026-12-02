@@ -124,6 +124,12 @@ internal sealed class ChunkedVeloSession<T, TSource, TEnumerator> : IChunkedOrde
     }
 }
 
+/// <summary>
+/// Adapts a sequential <see cref="IVeloSource{T, TEnumerator}"/> into a parallelizable source using chunked partitioning.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TSource">The type of the underlying sequential source.</typeparam>
+/// <typeparam name="TEnumerator">The enumerator type of the underlying sequential source.</typeparam>
 public readonly struct ParallelSequenceAdapterSource<T, TSource, TEnumerator>
     : IVeloParallelSource<T, ParallelSequenceAdapterEnumerator<T, TSource, TEnumerator>>
     where TSource : struct, IVeloSource<T, TEnumerator>
@@ -131,26 +137,35 @@ public readonly struct ParallelSequenceAdapterSource<T, TSource, TEnumerator>
 {
     private readonly TSource _source;
 
+    /// <inheritdoc />
     public SequenceInfo Info => _source.Info;
+    /// <inheritdoc />
     public bool CanSlice => false;
+    /// <inheritdoc />
     public bool PreservesIndices => false;
+    /// <inheritdoc />
     public int SliceCount => 0;
 
     internal ParallelSequenceAdapterSource(TSource source)
         => _source = source;
 
+    /// <inheritdoc />
     public ParallelSequenceAdapterEnumerator<T, TSource, TEnumerator> GetEnumerator()
         => new(_source.GetEnumerator());
 
+    /// <inheritdoc />
     public ParallelSequenceAdapterEnumerator<T, TSource, TEnumerator> GetSliceEnumerator(int start, int count)
         => throw new InvalidOperationException("Source does not support slicing.");
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
         => new ChunkedVeloSession<T, TSource, TEnumerator>(_source, ordered ? workerCount : 0);
 
+    /// <inheritdoc />
     public ParallelSequenceAdapterEnumerator<T, TSource, TEnumerator> GetPartitionEnumerator(int workerId, object? session)
         => new((ChunkedVeloSession<T, TSource, TEnumerator>)session!, workerId);
 
+    /// <inheritdoc />
     public int Count()
         => _source.Count();
 }

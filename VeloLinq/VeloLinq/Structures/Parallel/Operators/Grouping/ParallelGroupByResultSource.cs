@@ -5,6 +5,15 @@ using VeloLinq.Structures.Parallel.Sources;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Represents a parallelizable source that groups elements by key and projects each group into a result.
+/// </summary>
+/// <typeparam name="T">The type of elements in the underlying source.</typeparam>
+/// <typeparam name="TKey">The type of the grouping key.</typeparam>
+/// <typeparam name="TElement">The type of elements in each group.</typeparam>
+/// <typeparam name="TResult">The type of the projected result for each group.</typeparam>
+/// <typeparam name="TSource">The type of the underlying parallel source.</typeparam>
+/// <typeparam name="TEnumerator">The enumerator type of the underlying parallel source.</typeparam>
 public readonly struct ParallelGroupByResultSource<T, TKey, TElement, TResult, TSource, TEnumerator>
     : IVeloParallelSource<TResult, ParallelArrayEnumerator<TResult>>
     where TSource : struct, IVeloParallelSource<T, TEnumerator>
@@ -17,6 +26,7 @@ public readonly struct ParallelGroupByResultSource<T, TKey, TElement, TResult, T
     private readonly IEqualityComparer<TKey>? _comparer;
     private readonly ParallelQueryOptions _options;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -27,8 +37,11 @@ public readonly struct ParallelGroupByResultSource<T, TKey, TElement, TResult, T
         }
     }
 
+    /// <inheritdoc />
     public bool CanSlice => false;
+    /// <inheritdoc />
     public bool PreservesIndices => false;
+    /// <inheritdoc />
     public int SliceCount => 0;
 
     internal ParallelGroupByResultSource(
@@ -50,6 +63,7 @@ public readonly struct ParallelGroupByResultSource<T, TKey, TElement, TResult, T
         _options = options;
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<TResult> GetEnumerator()
     {
         TResult[] results = ParallelGroupingAndJoinEngine.ExecuteGroupByResult<
@@ -58,9 +72,11 @@ public readonly struct ParallelGroupByResultSource<T, TKey, TElement, TResult, T
         return new(results, 0, results.Length);
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<TResult> GetSliceEnumerator(int start, int count)
         => throw new InvalidOperationException("GroupBy does not support direct slicing.");
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
     {
         TResult[] results = ParallelGroupingAndJoinEngine.ExecuteGroupByResult<
@@ -69,6 +85,7 @@ public readonly struct ParallelGroupByResultSource<T, TKey, TElement, TResult, T
         return new MaterializedSliceSession<TResult>(results, results.Length, workerCount);
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<TResult> GetPartitionEnumerator(int workerId, object? session)
     {
         MaterializedSliceSession<TResult> slice = (MaterializedSliceSession<TResult>)session!;
@@ -76,6 +93,7 @@ public readonly struct ParallelGroupByResultSource<T, TKey, TElement, TResult, T
         return new(slice.Items, start, start + count);
     }
 
+    /// <inheritdoc />
     public int Count()
         => ParallelGroupingAndJoinEngine.ExecuteGroupByResult<
             T, TKey, TElement, TResult, TSource, TEnumerator>(

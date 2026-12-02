@@ -5,6 +5,17 @@ using VeloLinq.Structures.Parallel.Sources;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Represents a parallelizable source that performs an inner equijoin between two parallel sources.
+/// </summary>
+/// <typeparam name="TOuter">The type of elements in the outer sequence.</typeparam>
+/// <typeparam name="TInner">The type of elements in the inner sequence.</typeparam>
+/// <typeparam name="TKey">The type of the join keys.</typeparam>
+/// <typeparam name="TResult">The type of elements in the resulting sequence.</typeparam>
+/// <typeparam name="TOuterSource">The type of the outer parallel source.</typeparam>
+/// <typeparam name="TOuterEnumerator">The enumerator type of the outer parallel source.</typeparam>
+/// <typeparam name="TInnerSource">The type of the inner parallel source.</typeparam>
+/// <typeparam name="TInnerEnumerator">The enumerator type of the inner parallel source.</typeparam>
 public readonly struct ParallelJoinSource<TOuter, TInner, TKey, TResult, TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>
     : IVeloParallelSource<TResult, ParallelArrayEnumerator<TResult>>
     where TOuterSource : struct, IVeloParallelSource<TOuter, TOuterEnumerator>
@@ -20,6 +31,7 @@ public readonly struct ParallelJoinSource<TOuter, TInner, TKey, TResult, TOuterS
     private readonly IEqualityComparer<TKey>? _comparer;
     private readonly ParallelQueryOptions _options;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -31,8 +43,11 @@ public readonly struct ParallelJoinSource<TOuter, TInner, TKey, TResult, TOuterS
         }
     }
 
+    /// <inheritdoc />
     public bool CanSlice => false;
+    /// <inheritdoc />
     public bool PreservesIndices => false;
+    /// <inheritdoc />
     public int SliceCount => 0;
 
     internal ParallelJoinSource(
@@ -56,6 +71,7 @@ public readonly struct ParallelJoinSource<TOuter, TInner, TKey, TResult, TOuterS
         _options = options;
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<TResult> GetEnumerator()
     {
         TResult[] results = ParallelGroupingAndJoinEngine.ExecuteJoin<
@@ -64,9 +80,11 @@ public readonly struct ParallelJoinSource<TOuter, TInner, TKey, TResult, TOuterS
         return new(results, 0, results.Length);
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<TResult> GetSliceEnumerator(int start, int count)
         => throw new InvalidOperationException("Join does not support direct slicing.");
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
     {
         TResult[] results = ParallelGroupingAndJoinEngine.ExecuteJoin<
@@ -75,6 +93,7 @@ public readonly struct ParallelJoinSource<TOuter, TInner, TKey, TResult, TOuterS
         return new MaterializedSliceSession<TResult>(results, results.Length, workerCount);
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<TResult> GetPartitionEnumerator(int workerId, object? session)
     {
         MaterializedSliceSession<TResult> slice = (MaterializedSliceSession<TResult>)session!;
@@ -82,6 +101,7 @@ public readonly struct ParallelJoinSource<TOuter, TInner, TKey, TResult, TOuterS
         return new(slice.Items, start, start + count);
     }
 
+    /// <inheritdoc />
     public int Count()
         => ParallelGroupingAndJoinEngine.ExecuteJoin<
             TOuter, TInner, TKey, TResult, TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>(

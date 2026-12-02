@@ -3,12 +3,17 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Sources;
 
+/// <summary>
+/// Enumerates a range of elements in a <see cref="List{T}"/> for parallel execution.
+/// </summary>
+/// <typeparam name="T">The type of elements in the list.</typeparam>
 public struct ParallelListEnumerator<T> : IVeloEnumerator<T>
 {
     private readonly List<T> _items;
     private readonly int _end;
     private int _index;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -22,6 +27,7 @@ public struct ParallelListEnumerator<T> : IVeloEnumerator<T>
         _end = end;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -36,5 +42,6 @@ public struct ParallelListEnumerator<T> : IVeloEnumerator<T>
         return false;
     }
 
+    /// <inheritdoc />
     public readonly void Dispose() { }
 }

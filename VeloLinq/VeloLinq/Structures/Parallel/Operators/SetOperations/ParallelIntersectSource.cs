@@ -5,6 +5,14 @@ using VeloLinq.Structures.Parallel.Sources;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Represents a parallelizable source that produces the set intersection of two parallel sources.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequences.</typeparam>
+/// <typeparam name="TFirstSource">The type of the first parallel source.</typeparam>
+/// <typeparam name="TFirstEnumerator">The enumerator type of the first parallel source.</typeparam>
+/// <typeparam name="TSecondSource">The type of the second parallel source.</typeparam>
+/// <typeparam name="TSecondEnumerator">The enumerator type of the second parallel source.</typeparam>
 public readonly struct ParallelIntersectSource<T, TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator>
     : IVeloParallelSource<T, ParallelArrayEnumerator<T>>
     where TFirstSource : struct, IVeloParallelSource<T, TFirstEnumerator>
@@ -17,6 +25,7 @@ public readonly struct ParallelIntersectSource<T, TFirstSource, TFirstEnumerator
     private readonly IEqualityComparer<T>? _comparer;
     private readonly ParallelQueryOptions _options;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -28,8 +37,11 @@ public readonly struct ParallelIntersectSource<T, TFirstSource, TFirstEnumerator
         }
     }
 
+    /// <inheritdoc />
     public bool CanSlice => false;
+    /// <inheritdoc />
     public bool PreservesIndices => false;
+    /// <inheritdoc />
     public int SliceCount => 0;
 
     internal ParallelIntersectSource(
@@ -44,6 +56,7 @@ public readonly struct ParallelIntersectSource<T, TFirstSource, TFirstEnumerator
         _options = options;
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<T> GetEnumerator()
     {
         T[] items = ParallelSetEngine.Intersect<T, TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator>(
@@ -51,9 +64,11 @@ public readonly struct ParallelIntersectSource<T, TFirstSource, TFirstEnumerator
         return new(items, 0, items.Length);
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<T> GetSliceEnumerator(int start, int count)
         => throw new InvalidOperationException("Intersect does not support direct slicing.");
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
     {
         T[] items = ParallelSetEngine.Intersect<T, TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator>(
@@ -61,6 +76,7 @@ public readonly struct ParallelIntersectSource<T, TFirstSource, TFirstEnumerator
         return new MaterializedSliceSession<T>(items, items.Length, workerCount);
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<T> GetPartitionEnumerator(int workerId, object? session)
     {
         MaterializedSliceSession<T> slice = (MaterializedSliceSession<T>)session!;
@@ -68,6 +84,7 @@ public readonly struct ParallelIntersectSource<T, TFirstSource, TFirstEnumerator
         return new(slice.Items, start, start + count);
     }
 
+    /// <inheritdoc />
     public int Count()
         => ParallelSetEngine.Intersect<T, TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator>(
             _first, _second, _comparer, _options).Length;

@@ -1,11 +1,34 @@
 namespace VeloLinq.Structures.Abstractions;
 
+/// <summary>
+/// Describes structural metadata about a sequence (exact count, upper bound, random access, emptiness, and ascending sort order)
+/// propagated through VeloLinq pipelines to enable zero-allocation fast paths.
+/// </summary>
 public readonly struct SequenceInfo
 {
+    /// <summary>
+    /// Gets the exact element count if known without enumerating; otherwise, <see langword="null"/>.
+    /// </summary>
     public int? ExactCount { get; }
+
+    /// <summary>
+    /// Gets an upper bound on the number of elements if known; otherwise, <see langword="null"/>.
+    /// </summary>
     public int? UpperBound { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the underlying source supports O(1) index-based random access.
+    /// </summary>
     public bool HasRandomAccess { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether the sequence is statically known to be empty.
+    /// </summary>
     public bool IsKnownEmpty { get; }
+
+    /// <summary>
+    /// Gets a value indicating whether elements are known to be sorted in ascending order.
+    /// </summary>
     public bool IsSortedAscending { get; }
 
     private bool IsEmpty => IsKnownEmpty || ExactCount == 0;

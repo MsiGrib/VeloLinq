@@ -3,6 +3,13 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates and flattens sub-collections projected with each outer element's zero-based index.
+/// </summary>
+/// <typeparam name="TSourceItem">The element type of the outer sequence.</typeparam>
+/// <typeparam name="TCollection">The element type of the intermediate sub-collections.</typeparam>
+/// <typeparam name="TResult">The type of the projected result elements.</typeparam>
+/// <typeparam name="TEnumerator">The underlying outer enumerator type.</typeparam>
 public struct IndexedSelectManyEnumerator<TSourceItem, TCollection, TResult, TEnumerator> : IVeloEnumerator<TResult>
     where TEnumerator : struct, IVeloEnumerator<TSourceItem>
 {
@@ -13,6 +20,7 @@ public struct IndexedSelectManyEnumerator<TSourceItem, TCollection, TResult, TEn
     private TSourceItem _outerCurrent;
     private int _outerIndex;
 
+    /// <inheritdoc />
     public TResult Current { get; private set; }
 
     internal IndexedSelectManyEnumerator(
@@ -29,6 +37,7 @@ public struct IndexedSelectManyEnumerator<TSourceItem, TCollection, TResult, TEn
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         while (true)
@@ -54,6 +63,7 @@ public struct IndexedSelectManyEnumerator<TSourceItem, TCollection, TResult, TEn
         }
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _inner?.Dispose();

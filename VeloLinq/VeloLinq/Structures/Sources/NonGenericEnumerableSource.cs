@@ -9,6 +9,7 @@ public readonly struct NonGenericEnumerableSource : IVeloSource<object?, NonGene
 {
     private readonly IEnumerable _source;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -23,9 +24,11 @@ public readonly struct NonGenericEnumerableSource : IVeloSource<object?, NonGene
     internal NonGenericEnumerableSource(IEnumerable source)
         => _source = source;
 
+    /// <inheritdoc />
     public NonGenericEnumerableEnumerator GetEnumerator()
         => new(_source.GetEnumerator());
 
+    /// <inheritdoc />
     public int Count()
     {
         if (_source is ICollection collection)

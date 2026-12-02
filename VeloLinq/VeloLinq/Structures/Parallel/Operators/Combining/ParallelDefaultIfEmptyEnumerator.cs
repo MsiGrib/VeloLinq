@@ -3,6 +3,11 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates elements of an inner enumerator or yields a single default value if the inner enumerator is empty.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TEnumerator">The type of the underlying enumerator.</typeparam>
 public struct ParallelDefaultIfEmptyEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -14,6 +19,7 @@ public struct ParallelDefaultIfEmptyEnumerator<T, TEnumerator> : IVeloEnumerator
     private readonly int _end;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -42,6 +48,7 @@ public struct ParallelDefaultIfEmptyEnumerator<T, TEnumerator> : IVeloEnumerator
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -77,6 +84,7 @@ public struct ParallelDefaultIfEmptyEnumerator<T, TEnumerator> : IVeloEnumerator
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_items is null)

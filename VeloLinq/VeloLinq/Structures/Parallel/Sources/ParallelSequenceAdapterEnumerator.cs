@@ -4,6 +4,12 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Sources;
 
+/// <summary>
+/// Enumerates elements from a sequential <see cref="IVeloEnumerator{T}"/> or a chunked parallel session.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TSource">The type of the underlying sequential source.</typeparam>
+/// <typeparam name="TEnumerator">The enumerator type of the underlying sequential source.</typeparam>
 public struct ParallelSequenceAdapterEnumerator<T, TSource, TEnumerator> : IVeloEnumerator<T>
     where TSource : struct, IVeloSource<T, TEnumerator>
     where TEnumerator : struct, IVeloEnumerator<T>
@@ -19,6 +25,7 @@ public struct ParallelSequenceAdapterEnumerator<T, TSource, TEnumerator> : IVelo
     private int _chunkCount;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -61,6 +68,7 @@ public struct ParallelSequenceAdapterEnumerator<T, TSource, TEnumerator> : IVelo
         }
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -99,6 +107,7 @@ public struct ParallelSequenceAdapterEnumerator<T, TSource, TEnumerator> : IVelo
         return true;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_hasInner)

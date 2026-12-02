@@ -4,6 +4,14 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Represents a parallelizable source that concatenates two parallel sources.
+/// </summary>
+/// <typeparam name="T">The type of elements in the concatenated sequence.</typeparam>
+/// <typeparam name="TFirstSource">The type of the first parallel source.</typeparam>
+/// <typeparam name="TFirstEnumerator">The enumerator type of the first parallel source.</typeparam>
+/// <typeparam name="TSecondSource">The type of the second parallel source.</typeparam>
+/// <typeparam name="TSecondEnumerator">The enumerator type of the second parallel source.</typeparam>
 public readonly struct ParallelConcatSource<T, TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator>
     : IVeloParallelSource<T, ParallelConcatEnumerator<T, TFirstEnumerator, TSecondEnumerator>>
     where TFirstSource : struct, IVeloParallelSource<T, TFirstEnumerator>
@@ -15,9 +23,13 @@ public readonly struct ParallelConcatSource<T, TFirstSource, TFirstEnumerator, T
     private readonly TSecondSource _second;
     private readonly ParallelQueryOptions _options;
 
+    /// <inheritdoc />
     public SequenceInfo Info => _first.Info.AfterConcat(_second.Info);
+    /// <inheritdoc />
     public bool CanSlice => _first.CanSlice && _second.CanSlice;
+    /// <inheritdoc />
     public bool PreservesIndices => _first.PreservesIndices && _second.PreservesIndices;
+    /// <inheritdoc />
     public int SliceCount => CanSlice ? checked(_first.SliceCount + _second.SliceCount) : 0;
 
     internal ParallelConcatSource(TFirstSource first, TSecondSource second, ParallelQueryOptions options)
@@ -27,9 +39,11 @@ public readonly struct ParallelConcatSource<T, TFirstSource, TFirstEnumerator, T
         _options = options;
     }
 
+    /// <inheritdoc />
     public ParallelConcatEnumerator<T, TFirstEnumerator, TSecondEnumerator> GetEnumerator()
         => new(_first.GetEnumerator(), true, _second.GetEnumerator(), true);
 
+    /// <inheritdoc />
     public ParallelConcatEnumerator<T, TFirstEnumerator, TSecondEnumerator> GetSliceEnumerator(int start, int count)
     {
         int firstCount = _first.SliceCount;
@@ -46,6 +60,7 @@ public readonly struct ParallelConcatSource<T, TFirstSource, TFirstEnumerator, T
             _second.GetSliceEnumerator(0, takeSecond), true);
     }
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
     {
         T[] firstArr = ParallelSourceHelpers.ToArray<T, TFirstSource, TFirstEnumerator>(_first, _options, forceOrdered: ordered);
@@ -59,6 +74,7 @@ public readonly struct ParallelConcatSource<T, TFirstSource, TFirstEnumerator, T
         return new MaterializedSliceSession<T>(combined, combined.Length, workerCount);
     }
 
+    /// <inheritdoc />
     public ParallelConcatEnumerator<T, TFirstEnumerator, TSecondEnumerator> GetPartitionEnumerator(int workerId, object? session)
     {
         MaterializedSliceSession<T> slice = (MaterializedSliceSession<T>)session!;
@@ -66,6 +82,7 @@ public readonly struct ParallelConcatSource<T, TFirstSource, TFirstEnumerator, T
         return new(slice.Items, start, start + count);
     }
 
+    /// <inheritdoc />
     public int Count()
     {
         if (Info.ExactCount is int exact)

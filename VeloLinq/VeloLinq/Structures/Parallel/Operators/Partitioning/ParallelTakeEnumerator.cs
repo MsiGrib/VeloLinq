@@ -3,6 +3,11 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates up to a specified number of elements from an inner enumerator or materialized slice.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TEnumerator">The type of the underlying enumerator.</typeparam>
 public struct ParallelTakeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -13,6 +18,7 @@ public struct ParallelTakeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     private readonly int _end;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -39,6 +45,7 @@ public struct ParallelTakeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -64,6 +71,7 @@ public struct ParallelTakeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_items is null)

@@ -5,6 +5,13 @@ using VeloLinq.Structures.Parallel.Sources;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Represents a parallelizable source whose elements are sorted according to a sort builder.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TSource">The type of the underlying parallel source.</typeparam>
+/// <typeparam name="TEnumerator">The enumerator type of the underlying parallel source.</typeparam>
+/// <typeparam name="TSortBuilder">The sort builder type used to construct the index comparer.</typeparam>
 public readonly struct ParallelOrderedSource<T, TSource, TEnumerator, TSortBuilder>
     : IVeloParallelSource<T, ParallelArrayEnumerator<T>>
     where TSource : struct, IVeloParallelSource<T, TEnumerator>
@@ -19,6 +26,7 @@ public readonly struct ParallelOrderedSource<T, TSource, TEnumerator, TSortBuild
     internal TSortBuilder Builder => _builder;
     internal ParallelQueryOptions InnerOptions => _options;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -28,8 +36,11 @@ public readonly struct ParallelOrderedSource<T, TSource, TEnumerator, TSortBuild
         }
     }
 
+    /// <inheritdoc />
     public bool CanSlice => false;
+    /// <inheritdoc />
     public bool PreservesIndices => false;
+    /// <inheritdoc />
     public int SliceCount => 0;
 
     internal ParallelOrderedSource(TSource source, TSortBuilder builder, ParallelQueryOptions options)
@@ -58,21 +69,25 @@ public readonly struct ParallelOrderedSource<T, TSource, TEnumerator, TSortBuild
         }
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<T> GetEnumerator()
     {
         T[] sorted = MaterializeSorted();
         return new(sorted, 0, sorted.Length);
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<T> GetSliceEnumerator(int start, int count)
         => throw new InvalidOperationException("Ordered source does not support direct slicing.");
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
     {
         T[] sorted = MaterializeSorted();
         return new MaterializedSliceSession<T>(sorted, sorted.Length, workerCount);
     }
 
+    /// <inheritdoc />
     public ParallelArrayEnumerator<T> GetPartitionEnumerator(int workerId, object? session)
     {
         MaterializedSliceSession<T> slice = (MaterializedSliceSession<T>)session!;
@@ -80,5 +95,6 @@ public readonly struct ParallelOrderedSource<T, TSource, TEnumerator, TSortBuild
         return new(slice.Items, start, start + count);
     }
 
+    /// <inheritdoc />
     public int Count() => _source.Count();
 }

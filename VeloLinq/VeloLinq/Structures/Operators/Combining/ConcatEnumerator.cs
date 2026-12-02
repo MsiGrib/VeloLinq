@@ -3,6 +3,13 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates all elements of a first sequence followed by all elements of a second sequence.
+/// </summary>
+/// <typeparam name="T">The type of elements in the concatenated sequence.</typeparam>
+/// <typeparam name="TFirstEnumerator">The enumerator type for the first sequence.</typeparam>
+/// <typeparam name="TSecondSource">The source type for the second sequence.</typeparam>
+/// <typeparam name="TSecondEnumerator">The enumerator type for the second sequence.</typeparam>
 public struct ConcatEnumerator<T, TFirstEnumerator, TSecondSource, TSecondEnumerator> : IVeloEnumerator<T>
     where TFirstEnumerator : struct, IVeloEnumerator<T>
     where TSecondSource : struct, IVeloSource<T, TSecondEnumerator>
@@ -16,6 +23,7 @@ public struct ConcatEnumerator<T, TFirstEnumerator, TSecondSource, TSecondEnumer
     private bool _secondInitialized;
     private bool _finished;
 
+    /// <inheritdoc />
     public T Current { get; private set; }
 
     internal ConcatEnumerator(TFirstEnumerator first, TSecondSource secondSource)
@@ -30,6 +38,7 @@ public struct ConcatEnumerator<T, TFirstEnumerator, TSecondSource, TSecondEnumer
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_finished)
@@ -64,6 +73,7 @@ public struct ConcatEnumerator<T, TFirstEnumerator, TSecondSource, TSecondEnumer
         return true;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (!_firstDisposed)

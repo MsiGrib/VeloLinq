@@ -3,6 +3,11 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates a slice of elements from an inner sequence specified by a <see cref="Range"/>.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -18,6 +23,7 @@ public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     private bool _finished;
     private bool _sourceDisposed;
 
+    /// <inheritdoc />
     public T Current { get; private set; }
 
     internal TakeRangeEnumerator(TEnumerator source, Range range, int? exactSourceCount)
@@ -56,6 +62,7 @@ public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
                 && _range.End.Value >= _range.Start.Value);
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_finished)
@@ -141,6 +148,7 @@ public struct TakeRangeEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         _source.Dispose();
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         DisposeSource();

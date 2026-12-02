@@ -3,6 +3,10 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Sources;
 
+/// <summary>
+/// Enumerates an unbounded arithmetic progression starting from a given value with a fixed step.
+/// </summary>
+/// <typeparam name="T">The numeric element type supporting addition.</typeparam>
 public struct InfiniteSequenceEnumerator<T> : IVeloEnumerator<T>
     where T : IAdditionOperators<T, T, T>
 {
@@ -10,6 +14,7 @@ public struct InfiniteSequenceEnumerator<T> : IVeloEnumerator<T>
     private T _current;
     private bool _started;
 
+    /// <inheritdoc />
     public T Current { get; private set; }
 
     internal InfiniteSequenceEnumerator(T start, T step)
@@ -20,6 +25,7 @@ public struct InfiniteSequenceEnumerator<T> : IVeloEnumerator<T>
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_started)
@@ -30,5 +36,6 @@ public struct InfiniteSequenceEnumerator<T> : IVeloEnumerator<T>
         return true;
     }
 
+    /// <inheritdoc />
     public readonly void Dispose() { }
 }

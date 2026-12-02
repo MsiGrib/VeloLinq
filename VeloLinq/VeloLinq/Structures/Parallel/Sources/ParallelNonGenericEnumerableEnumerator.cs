@@ -6,6 +6,9 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Sources;
 
+/// <summary>
+/// Enumerates elements from a non-generic <see cref="IEnumerable"/> or chunked session for parallel execution.
+/// </summary>
 public struct ParallelNonGenericEnumerableEnumerator : IVeloEnumerator<object?>
 {
     private const int ChunkSize = 64;
@@ -18,6 +21,7 @@ public struct ParallelNonGenericEnumerableEnumerator : IVeloEnumerator<object?>
     private int _chunkCount;
     private object? _current;
 
+    /// <inheritdoc />
     public readonly object? Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -58,6 +62,7 @@ public struct ParallelNonGenericEnumerableEnumerator : IVeloEnumerator<object?>
         }
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_enumerator is not null)
@@ -95,6 +100,7 @@ public struct ParallelNonGenericEnumerableEnumerator : IVeloEnumerator<object?>
         return true;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_enumerator is IDisposable disposable)

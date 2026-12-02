@@ -3,6 +3,12 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates elements of an inner enumerator or materialized slice, applying an index-aware projection selector.
+/// </summary>
+/// <typeparam name="T">The type of elements in the inner enumerator.</typeparam>
+/// <typeparam name="TResult">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TEnumerator">The type of the underlying enumerator.</typeparam>
 public struct ParallelIndexedSelectEnumerator<T, TResult, TEnumerator> : IVeloEnumerator<TResult>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -13,6 +19,7 @@ public struct ParallelIndexedSelectEnumerator<T, TResult, TEnumerator> : IVeloEn
     private int _index;
     private TResult _current;
 
+    /// <inheritdoc />
     public readonly TResult Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -39,6 +46,7 @@ public struct ParallelIndexedSelectEnumerator<T, TResult, TEnumerator> : IVeloEn
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -63,6 +71,7 @@ public struct ParallelIndexedSelectEnumerator<T, TResult, TEnumerator> : IVeloEn
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_items is null)

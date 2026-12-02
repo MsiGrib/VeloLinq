@@ -3,6 +3,12 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Represents a sequence source that slices an inner source using a <see cref="Range"/>.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TSource">The underlying source type.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public readonly struct TakeRangeSource<T, TSource, TEnumerator>
     : IVeloSource<T, TakeRangeEnumerator<T, TEnumerator>>
     where TSource : struct, IVeloSource<T, TEnumerator>
@@ -11,6 +17,7 @@ public readonly struct TakeRangeSource<T, TSource, TEnumerator>
     private readonly TSource _source;
     private readonly Range _range;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -73,9 +80,11 @@ public readonly struct TakeRangeSource<T, TSource, TEnumerator>
         _range = range;
     }
 
+    /// <inheritdoc />
     public TakeRangeEnumerator<T, TEnumerator> GetEnumerator()
         => new(_source.GetEnumerator(), _range, _source.Info.ExactCount);
 
+    /// <inheritdoc />
     public int Count()
     {
         if (Info.ExactCount is int exact)

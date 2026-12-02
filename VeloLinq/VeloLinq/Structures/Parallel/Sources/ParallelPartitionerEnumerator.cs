@@ -3,6 +3,10 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Sources;
 
+/// <summary>
+/// Enumerates elements from a partition of a <see cref="System.Collections.Concurrent.Partitioner{T}"/>.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
 public struct ParallelPartitionerEnumerator<T> : IVeloEnumerator<T>
 {
     private readonly IEnumerator<T>? _enumerator;
@@ -11,6 +15,7 @@ public struct ParallelPartitionerEnumerator<T> : IVeloEnumerator<T>
     private readonly int _end;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -35,6 +40,7 @@ public struct ParallelPartitionerEnumerator<T> : IVeloEnumerator<T>
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -58,6 +64,7 @@ public struct ParallelPartitionerEnumerator<T> : IVeloEnumerator<T>
         return false;
     }
 
+    /// <inheritdoc />
     public readonly void Dispose()
         => _enumerator?.Dispose();
 }

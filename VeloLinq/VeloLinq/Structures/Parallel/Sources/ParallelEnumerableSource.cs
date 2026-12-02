@@ -4,10 +4,15 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Sources;
 
+/// <summary>
+/// Represents a parallelizable source backed by an <see cref="IEnumerable{T}"/>.
+/// </summary>
+/// <typeparam name="T">The type of elements in the enumerable source.</typeparam>
 public readonly struct ParallelEnumerableSource<T> : IVeloParallelSource<T, ParallelEnumerableEnumerator<T>>
 {
     private readonly IEnumerable<T> _source;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -28,9 +33,12 @@ public readonly struct ParallelEnumerableSource<T> : IVeloParallelSource<T, Para
         }
     }
 
+    /// <inheritdoc />
     public bool CanSlice => _source is T[] or List<T>;
+    /// <inheritdoc />
     public bool PreservesIndices => _source is T[] or List<T>;
 
+    /// <inheritdoc />
     public int SliceCount => _source switch
     {
         T[] array => array.Length,
@@ -44,6 +52,7 @@ public readonly struct ParallelEnumerableSource<T> : IVeloParallelSource<T, Para
         _source = source;
     }
 
+    /// <inheritdoc />
     public ParallelEnumerableEnumerator<T> GetEnumerator()
     {
         if (_source is T[] array)
@@ -55,6 +64,7 @@ public readonly struct ParallelEnumerableSource<T> : IVeloParallelSource<T, Para
         return new(_source.GetEnumerator());
     }
 
+    /// <inheritdoc />
     public ParallelEnumerableEnumerator<T> GetSliceEnumerator(int start, int count)
     {
         if (_source is T[] array)
@@ -66,9 +76,11 @@ public readonly struct ParallelEnumerableSource<T> : IVeloParallelSource<T, Para
         throw new InvalidOperationException("Source does not support slicing.");
     }
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
         => CanSlice ? null : new ChunkedEnumerableSession<T>(_source, ordered ? workerCount : 0);
 
+    /// <inheritdoc />
     public ParallelEnumerableEnumerator<T> GetPartitionEnumerator(int workerId, object? session)
     {
         if (_source is T[] array)
@@ -80,6 +92,7 @@ public readonly struct ParallelEnumerableSource<T> : IVeloParallelSource<T, Para
         return new((ChunkedEnumerableSession<T>)session!, workerId);
     }
 
+    /// <inheritdoc />
     public int Count()
     {
         if (_source is ICollection<T> col)

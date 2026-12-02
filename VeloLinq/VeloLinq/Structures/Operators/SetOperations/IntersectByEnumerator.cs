@@ -3,6 +3,12 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates distinct elements from an inner sequence whose keys are present in a second key sequence.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TKey">The type of the key used to compare elements.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct IntersectByEnumerator<T, TKey, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -12,6 +18,7 @@ public struct IntersectByEnumerator<T, TKey, TEnumerator> : IVeloEnumerator<T>
     private readonly IEqualityComparer<TKey>? _comparer;
     private HashSet<TKey>? _remaining;
 
+    /// <inheritdoc />
     public T Current { get; private set; }
 
     internal IntersectByEnumerator(
@@ -28,6 +35,7 @@ public struct IntersectByEnumerator<T, TKey, TEnumerator> : IVeloEnumerator<T>
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         _remaining ??= new HashSet<TKey>(_second, _comparer);
@@ -43,5 +51,6 @@ public struct IntersectByEnumerator<T, TKey, TEnumerator> : IVeloEnumerator<T>
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose() => _inner.Dispose();
 }

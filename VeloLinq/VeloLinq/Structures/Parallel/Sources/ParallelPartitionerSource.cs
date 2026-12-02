@@ -7,16 +7,24 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Sources;
 
+/// <summary>
+/// Represents a parallelizable source backed by a <see cref="System.Collections.Concurrent.Partitioner{T}"/>.
+/// </summary>
+/// <typeparam name="T">The type of elements produced by the partitioner.</typeparam>
 public readonly struct ParallelPartitionerSource<T> : IVeloParallelSource<T, ParallelPartitionerEnumerator<T>>
 {
     private readonly Partitioner<T> _partitioner;
 
     internal Partitioner<T> Partitioner => _partitioner;
 
+    /// <inheritdoc />
     public SequenceInfo Info => new(null, null, false, false, false);
 
+    /// <inheritdoc />
     public bool CanSlice => false;
+    /// <inheritdoc />
     public bool PreservesIndices => false;
+    /// <inheritdoc />
     public int SliceCount => 0;
 
     internal ParallelPartitionerSource(Partitioner<T> partitioner)
@@ -25,12 +33,15 @@ public readonly struct ParallelPartitionerSource<T> : IVeloParallelSource<T, Par
         _partitioner = partitioner;
     }
 
+    /// <inheritdoc />
     public ParallelPartitionerEnumerator<T> GetEnumerator()
         => new(_partitioner.GetPartitions(1)[0]);
 
+    /// <inheritdoc />
     public ParallelPartitionerEnumerator<T> GetSliceEnumerator(int start, int count)
         => throw new InvalidOperationException("Partitioner source does not support slicing.");
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
     {
         if (ordered && _partitioner is OrderablePartitioner<T> orderable)
@@ -42,6 +53,7 @@ public readonly struct ParallelPartitionerSource<T> : IVeloParallelSource<T, Par
         return new PartitionerSession<T>(_partitioner, workerCount);
     }
 
+    /// <inheritdoc />
     public ParallelPartitionerEnumerator<T> GetPartitionEnumerator(int workerId, object? session)
     {
         if (session is MaterializedSliceSession<T> slice)
@@ -53,6 +65,7 @@ public readonly struct ParallelPartitionerSource<T> : IVeloParallelSource<T, Par
         return new(((PartitionerSession<T>)session!).GetPartition(workerId));
     }
 
+    /// <inheritdoc />
     public int Count()
     {
         ParallelPartitionerEnumerator<T> enumerator = GetEnumerator();

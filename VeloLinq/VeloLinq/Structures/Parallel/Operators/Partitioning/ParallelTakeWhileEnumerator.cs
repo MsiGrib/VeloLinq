@@ -3,6 +3,12 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates elements of an inner enumerator or materialized slice while a predicate holds true.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TEnumerator">The type of the underlying enumerator.</typeparam>
+/// <typeparam name="TPredicate">The value-type predicate tested against elements.</typeparam>
 public struct ParallelTakeWhileEnumerator<T, TEnumerator, TPredicate> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
     where TPredicate : struct, IPredicate<T>
@@ -15,6 +21,7 @@ public struct ParallelTakeWhileEnumerator<T, TEnumerator, TPredicate> : IVeloEnu
     private readonly int _end;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -43,6 +50,7 @@ public struct ParallelTakeWhileEnumerator<T, TEnumerator, TPredicate> : IVeloEnu
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -71,6 +79,7 @@ public struct ParallelTakeWhileEnumerator<T, TEnumerator, TPredicate> : IVeloEnu
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_items is null)

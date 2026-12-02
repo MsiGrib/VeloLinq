@@ -3,6 +3,11 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates the elements of an inner sequence in randomized order.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct ShuffleEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -12,6 +17,7 @@ public struct ShuffleEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     private bool _initialized;
     private bool _sourceDisposed;
 
+    /// <inheritdoc />
     public T Current { get; private set; }
 
     internal ShuffleEnumerator(TEnumerator source)
@@ -24,6 +30,7 @@ public struct ShuffleEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         EnsureInitialized();
@@ -67,6 +74,7 @@ public struct ShuffleEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         _source.Dispose();
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         DisposeSource();

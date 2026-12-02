@@ -4,6 +4,12 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Represents a parallelizable source that bypasses a specified number of elements in the underlying source.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TSource">The type of the underlying parallel source.</typeparam>
+/// <typeparam name="TEnumerator">The enumerator type of the underlying parallel source.</typeparam>
 public readonly struct ParallelSkipSource<T, TSource, TEnumerator>
     : IVeloParallelSource<T, ParallelSkipEnumerator<T, TEnumerator>>
     where TSource : struct, IVeloParallelSource<T, TEnumerator>
@@ -15,14 +21,18 @@ public readonly struct ParallelSkipSource<T, TSource, TEnumerator>
 
     private int EffectiveSkip => Math.Max(0, _count);
 
+    /// <inheritdoc />
     public SequenceInfo Info => _source.Info.AfterSkip(EffectiveSkip);
 
+    /// <inheritdoc />
     public bool CanSlice => EffectiveSkip == 0
         ? _source.CanSlice
         : _source.CanSlice && _source.Info.ExactCount.HasValue;
 
+    /// <inheritdoc />
     public bool PreservesIndices => _source.PreservesIndices;
 
+    /// <inheritdoc />
     public int SliceCount => EffectiveSkip == 0
         ? _source.SliceCount
         : (_source.CanSlice && _source.Info.ExactCount is int total
@@ -36,6 +46,7 @@ public readonly struct ParallelSkipSource<T, TSource, TEnumerator>
         _options = options;
     }
 
+    /// <inheritdoc />
     public ParallelSkipEnumerator<T, TEnumerator> GetEnumerator()
     {
         int skip = EffectiveSkip;
@@ -48,6 +59,7 @@ public readonly struct ParallelSkipSource<T, TSource, TEnumerator>
         return new(_source.GetEnumerator(), skip);
     }
 
+    /// <inheritdoc />
     public ParallelSkipEnumerator<T, TEnumerator> GetSliceEnumerator(int start, int count)
     {
         int skip = EffectiveSkip;
@@ -57,6 +69,7 @@ public readonly struct ParallelSkipSource<T, TSource, TEnumerator>
         return new(_source.GetSliceEnumerator(skip + start, count), 0);
     }
 
+    /// <inheritdoc />
     public object? CreatePartitionSession(int workerCount, bool ordered)
     {
         T[] all = ParallelSourceHelpers.ToArray<T, TSource, TEnumerator>(_source, _options, forceOrdered: ordered);
@@ -64,6 +77,7 @@ public readonly struct ParallelSkipSource<T, TSource, TEnumerator>
         return new MaterializedSliceSession<T>(all, all.Length - skip, workerCount);
     }
 
+    /// <inheritdoc />
     public ParallelSkipEnumerator<T, TEnumerator> GetPartitionEnumerator(int workerId, object? session)
     {
         MaterializedSliceSession<T> slice = (MaterializedSliceSession<T>)session!;
@@ -72,6 +86,7 @@ public readonly struct ParallelSkipSource<T, TSource, TEnumerator>
         return new(slice.Items, totalSkipped + start, totalSkipped + start + count);
     }
 
+    /// <inheritdoc />
     public int Count()
     {
         if (Info.ExactCount is int exact)

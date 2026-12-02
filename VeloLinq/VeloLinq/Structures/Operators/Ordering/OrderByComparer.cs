@@ -3,6 +3,11 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Represents the primary ordering comparer for an ordered sequence.
+/// </summary>
+/// <typeparam name="T">The type of elements being ordered.</typeparam>
+/// <typeparam name="TKey">The type of the sort key.</typeparam>
 public readonly struct OrderByComparer<T, TKey> : IOrderedComparer<T>
 {
     private readonly Func<T, TKey> _keySelector;
@@ -17,6 +22,7 @@ public readonly struct OrderByComparer<T, TKey> : IOrderedComparer<T>
         _descending = descending;
     }
 
+    /// <inheritdoc />
     public IComparer<IndexedValue<T>> CreateKeyComparer(IndexedValue<T>[] items)
     {
         var keys = new TKey[items.Length];

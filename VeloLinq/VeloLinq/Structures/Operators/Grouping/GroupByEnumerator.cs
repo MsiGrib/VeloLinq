@@ -3,6 +3,13 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates groupings of elements from an inner sequence keyed by a key selector.
+/// </summary>
+/// <typeparam name="T">The element type of the source sequence.</typeparam>
+/// <typeparam name="TKey">The type of the grouping key.</typeparam>
+/// <typeparam name="TElement">The type of elements in each grouping.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct GroupByEnumerator<T, TKey, TElement, TEnumerator>
     : IVeloEnumerator<IGrouping<TKey, TElement>>
     where TEnumerator : struct, IVeloEnumerator<T>
@@ -15,6 +22,7 @@ public struct GroupByEnumerator<T, TKey, TElement, TEnumerator>
     private int _index;
     private bool _innerDisposed;
 
+    /// <inheritdoc />
     public IGrouping<TKey, TElement> Current { get; private set; }
 
     internal GroupByEnumerator(TEnumerator inner, Func<T, TKey> keySelector, Func<T, TElement> elementSelector, IEqualityComparer<TKey>? comparer)
@@ -29,6 +37,7 @@ public struct GroupByEnumerator<T, TKey, TElement, TEnumerator>
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_groups is null)
@@ -62,6 +71,7 @@ public struct GroupByEnumerator<T, TKey, TElement, TEnumerator>
         return true;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (!_innerDisposed)

@@ -3,6 +3,12 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates elements from two concatenated enumerators or a materialized slice.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TFirstEnumerator">The enumerator type of the first source.</typeparam>
+/// <typeparam name="TSecondEnumerator">The enumerator type of the second source.</typeparam>
 public struct ParallelConcatEnumerator<T, TFirstEnumerator, TSecondEnumerator> : IVeloEnumerator<T>
     where TFirstEnumerator : struct, IVeloEnumerator<T>
     where TSecondEnumerator : struct, IVeloEnumerator<T>
@@ -16,6 +22,7 @@ public struct ParallelConcatEnumerator<T, TFirstEnumerator, TSecondEnumerator> :
     private readonly int _end;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -50,6 +57,7 @@ public struct ParallelConcatEnumerator<T, TFirstEnumerator, TSecondEnumerator> :
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -85,6 +93,7 @@ public struct ParallelConcatEnumerator<T, TFirstEnumerator, TSecondEnumerator> :
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_items is not null)

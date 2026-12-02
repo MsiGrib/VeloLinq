@@ -1,5 +1,9 @@
 namespace VeloLinq.Structures.Parallel.Abstractions;
 
+/// <summary>
+/// Captures execution configuration options (ordering, cancellation, degree of parallelism, execution mode, and merge mode)
+/// for a <see cref="VeloParallelSequence{T, TSource, TEnumerator}"/> query.
+/// </summary>
 public readonly struct ParallelQueryOptions
 {
     [Flags]
@@ -14,11 +18,29 @@ public readonly struct ParallelQueryOptions
 
     private readonly OptionFlags _flags;
 
+    /// <summary>
+    /// Gets the <see cref="System.Threading.CancellationToken"/> associated with the query.
+    /// </summary>
     public CancellationToken CancellationToken { get; }
+
+    /// <summary>
+    /// Gets the configured degree of parallelism, or <see langword="null"/> if the default processor count is used.
+    /// </summary>
     public int? DegreeOfParallelism { get; }
+
+    /// <summary>
+    /// Gets the <see cref="ParallelExecutionMode"/> hint for the query.
+    /// </summary>
     public ParallelExecutionMode ExecutionMode { get; }
+
+    /// <summary>
+    /// Gets the <see cref="ParallelMergeOptions"/> hint for result buffering.
+    /// </summary>
     public ParallelMergeOptions MergeOptions { get; }
 
+    /// <summary>
+    /// Gets a value indicating whether element ordering is preserved by the query.
+    /// </summary>
     public bool IsOrdered => (_flags & OptionFlags.Ordered) != 0;
     internal bool HasDegreeOfParallelism => (_flags & OptionFlags.HasDegreeOfParallelism) != 0;
     internal bool HasExecutionMode => (_flags & OptionFlags.HasExecutionMode) != 0;
@@ -26,6 +48,9 @@ public readonly struct ParallelQueryOptions
 
     internal int EffectiveDegreeOfParallelism => DegreeOfParallelism ?? Environment.ProcessorCount;
 
+    /// <summary>
+    /// Gets the default <see cref="ParallelQueryOptions"/> configuration (unordered, default execution and merge modes).
+    /// </summary>
     public static ParallelQueryOptions Default => default;
 
     private ParallelQueryOptions(

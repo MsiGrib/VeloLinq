@@ -3,6 +3,12 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates elements of an inner enumerator that satisfy a value-type predicate.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TEnumerator">The type of the underlying enumerator.</typeparam>
+/// <typeparam name="TPredicate">The value-type predicate applied to filter elements.</typeparam>
 public struct ParallelWhereEnumerator<T, TEnumerator, TPredicate> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
     where TPredicate : struct, IPredicate<T>
@@ -11,6 +17,7 @@ public struct ParallelWhereEnumerator<T, TEnumerator, TPredicate> : IVeloEnumera
     private TPredicate _predicate;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -24,6 +31,7 @@ public struct ParallelWhereEnumerator<T, TEnumerator, TPredicate> : IVeloEnumera
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -40,6 +48,7 @@ public struct ParallelWhereEnumerator<T, TEnumerator, TPredicate> : IVeloEnumera
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
         => _inner.Dispose();
 }

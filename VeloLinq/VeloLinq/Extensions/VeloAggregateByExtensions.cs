@@ -6,6 +6,22 @@ namespace VeloLinq.Extensions;
 
 public static partial class VeloExtensions
 {
+    /// <summary>
+    /// Counts the occurrences of each key extracted from the elements of a sequence.
+    /// </summary>
+    /// <typeparam name="TSourceItem">The type of the elements of <paramref name="source"/>.</typeparam>
+    /// <typeparam name="TKey">The type of the key returned by <paramref name="keySelector"/>.</typeparam>
+    /// <typeparam name="TSource">The value-type sequence source.</typeparam>
+    /// <typeparam name="TEnumerator">The value-type enumerator.</typeparam>
+    /// <param name="source">The sequence whose elements to count by key.</param>
+    /// <param name="keySelector">A function to extract the key for each element.</param>
+    /// <param name="keyComparer">An optional <see cref="IEqualityComparer{T}"/> to compare keys.</param>
+    /// <returns>A sequence of key-count pairs.</returns>
+    /// <example>
+    /// <code>
+    /// var counts = new[] { "a", "b", "a" }.AsVelo().CountBy(x =&gt; x).ToArray();
+    /// </code>
+    /// </example>
     public static
         VeloSequence<KeyValuePair<TKey, int>,
         AggregateBySource<TSourceItem, TKey, int, TSource, TEnumerator>,
@@ -24,6 +40,25 @@ public static partial class VeloExtensions
                 static (count, _) => checked(count + 1),
                 keyComparer));
 
+    /// <summary>
+    /// Applies an accumulator function over a sequence grouped by key, using a factory to create each key's initial accumulator value.
+    /// </summary>
+    /// <typeparam name="TSourceItem">The type of the elements of <paramref name="source"/>.</typeparam>
+    /// <typeparam name="TKey">The type of the key returned by <paramref name="keySelector"/>.</typeparam>
+    /// <typeparam name="TAccumulate">The type of the accumulator value.</typeparam>
+    /// <typeparam name="TSource">The value-type sequence source.</typeparam>
+    /// <typeparam name="TEnumerator">The value-type enumerator.</typeparam>
+    /// <param name="source">The sequence to aggregate by key.</param>
+    /// <param name="keySelector">A function to extract the key for each element.</param>
+    /// <param name="seedSelector">A function to produce the initial accumulator value for a key.</param>
+    /// <param name="func">An accumulator function to invoke on each element.</param>
+    /// <param name="keyComparer">An optional <see cref="IEqualityComparer{T}"/> to compare keys.</param>
+    /// <returns>A sequence of key and accumulated-value pairs.</returns>
+    /// <example>
+    /// <code>
+    /// var totals = new[] { ("a", 2), ("a", 3) }.AsVelo().AggregateBy(x =&gt; x.Item1, _ =&gt; 0, (acc, x) =&gt; acc + x.Item2);
+    /// </code>
+    /// </example>
     public static
         VeloSequence<KeyValuePair<TKey, TAccumulate>,
         AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>,
@@ -44,6 +79,20 @@ public static partial class VeloExtensions
                 func,
                 keyComparer));
 
+    /// <summary>
+    /// Applies an accumulator function over a sequence grouped by key, using a constant initial accumulator value.
+    /// </summary>
+    /// <typeparam name="TSourceItem">The type of the elements of <paramref name="source"/>.</typeparam>
+    /// <typeparam name="TKey">The type of the key returned by <paramref name="keySelector"/>.</typeparam>
+    /// <typeparam name="TAccumulate">The type of the accumulator value.</typeparam>
+    /// <typeparam name="TSource">The value-type sequence source.</typeparam>
+    /// <typeparam name="TEnumerator">The value-type enumerator.</typeparam>
+    /// <param name="source">The sequence to aggregate by key.</param>
+    /// <param name="keySelector">A function to extract the key for each element.</param>
+    /// <param name="seed">The initial accumulator value for each key.</param>
+    /// <param name="func">An accumulator function to invoke on each element.</param>
+    /// <param name="keyComparer">An optional <see cref="IEqualityComparer{T}"/> to compare keys.</param>
+    /// <returns>A sequence of key and accumulated-value pairs.</returns>
     public static
         VeloSequence<KeyValuePair<TKey, TAccumulate>,
         AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>,

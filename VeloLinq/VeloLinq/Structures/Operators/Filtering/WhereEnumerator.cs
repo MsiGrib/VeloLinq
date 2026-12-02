@@ -2,6 +2,12 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates elements of an inner sequence that satisfy a predicate.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
+/// <typeparam name="TPredicate">The predicate type used to filter elements.</typeparam>
 public struct WhereEnumerator<T, TEnumerator, TPredicate> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
     where TPredicate : struct, IPredicate<T>
@@ -10,6 +16,7 @@ public struct WhereEnumerator<T, TEnumerator, TPredicate> : IVeloEnumerator<T>
     private TPredicate _predicate;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current => _current;
 
     internal WhereEnumerator(TEnumerator inner, TPredicate predicate)
@@ -19,6 +26,7 @@ public struct WhereEnumerator<T, TEnumerator, TPredicate> : IVeloEnumerator<T>
         _current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         while (_inner.MoveNext())
@@ -36,6 +44,7 @@ public struct WhereEnumerator<T, TEnumerator, TPredicate> : IVeloEnumerator<T>
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
         => _inner.Dispose();
 }

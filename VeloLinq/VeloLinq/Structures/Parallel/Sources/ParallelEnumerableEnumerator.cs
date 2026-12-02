@@ -5,6 +5,10 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Sources;
 
+/// <summary>
+/// Enumerates elements from an <see cref="IEnumerable{T}"/>, array, list, or chunked session for parallel execution.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
 public struct ParallelEnumerableEnumerator<T> : IVeloEnumerator<T>
 {
     private const int ChunkSize = 64;
@@ -23,6 +27,7 @@ public struct ParallelEnumerableEnumerator<T> : IVeloEnumerator<T>
     private int _chunkCount;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -101,6 +106,7 @@ public struct ParallelEnumerableEnumerator<T> : IVeloEnumerator<T>
         }
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -172,6 +178,7 @@ public struct ParallelEnumerableEnumerator<T> : IVeloEnumerator<T>
         return true;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         _enumerator?.Dispose();

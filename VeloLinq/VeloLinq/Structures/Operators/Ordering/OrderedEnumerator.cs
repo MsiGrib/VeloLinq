@@ -3,6 +3,13 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates the elements of a sequence sorted according to an <see cref="IOrderedComparer{T}"/>.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TSource">The underlying source type.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
+/// <typeparam name="TComparer">The ordered comparer type.</typeparam>
 public struct OrderedEnumerator<T, TSource, TEnumerator, TComparer> : IVeloEnumerator<T>
     where TSource : struct, IVeloSource<T, TEnumerator>
     where TEnumerator : struct, IVeloEnumerator<T>
@@ -13,6 +20,7 @@ public struct OrderedEnumerator<T, TSource, TEnumerator, TComparer> : IVeloEnume
     private IndexedValue<T>[]? _items;
     private int _index;
 
+    /// <inheritdoc />
     public readonly T Current => _items![_index].Value;
 
     internal OrderedEnumerator(TSource source, TComparer comparer)
@@ -23,6 +31,7 @@ public struct OrderedEnumerator<T, TSource, TEnumerator, TComparer> : IVeloEnume
         _index = -1;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_items is null)
@@ -60,5 +69,6 @@ public struct OrderedEnumerator<T, TSource, TEnumerator, TComparer> : IVeloEnume
         return true;
     }
 
+    /// <inheritdoc />
     public readonly void Dispose() { }
 }

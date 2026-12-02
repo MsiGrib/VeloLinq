@@ -3,6 +3,12 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates the elements of a source sequence in reverse order.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TSource">The underlying source type.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct ReverseEnumerator<T, TSource, TEnumerator> : IVeloEnumerator<T>
     where TSource : struct, IVeloSource<T, TEnumerator>
     where TEnumerator : struct, IVeloEnumerator<T>
@@ -11,6 +17,7 @@ public struct ReverseEnumerator<T, TSource, TEnumerator> : IVeloEnumerator<T>
     private T[]? _items;
     private int _index;
 
+    /// <inheritdoc />
     public readonly T Current => _items![_index];
 
     internal ReverseEnumerator(TSource source)
@@ -20,6 +27,7 @@ public struct ReverseEnumerator<T, TSource, TEnumerator> : IVeloEnumerator<T>
         _index = -1;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_items is null)
@@ -39,5 +47,6 @@ public struct ReverseEnumerator<T, TSource, TEnumerator> : IVeloEnumerator<T>
         return true;
     }
 
+    /// <inheritdoc />
     public readonly void Dispose() { }
 }

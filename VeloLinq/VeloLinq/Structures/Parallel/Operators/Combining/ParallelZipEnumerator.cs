@@ -3,6 +3,14 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates paired elements from two enumerators or materialized slices, applying a result selector.
+/// </summary>
+/// <typeparam name="TFirst">The type of elements in the first sequence.</typeparam>
+/// <typeparam name="TSecond">The type of elements in the second sequence.</typeparam>
+/// <typeparam name="TResult">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TFirstEnumerator">The enumerator type of the first sequence.</typeparam>
+/// <typeparam name="TSecondEnumerator">The enumerator type of the second sequence.</typeparam>
 public struct ParallelZipEnumerator<TFirst, TSecond, TResult, TFirstEnumerator, TSecondEnumerator> : IVeloEnumerator<TResult>
     where TFirstEnumerator : struct, IVeloEnumerator<TFirst>
     where TSecondEnumerator : struct, IVeloEnumerator<TSecond>
@@ -16,6 +24,7 @@ public struct ParallelZipEnumerator<TFirst, TSecond, TResult, TFirstEnumerator, 
     private readonly int _end;
     private TResult _current;
 
+    /// <inheritdoc />
     public readonly TResult Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -54,6 +63,7 @@ public struct ParallelZipEnumerator<TFirst, TSecond, TResult, TFirstEnumerator, 
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -78,6 +88,7 @@ public struct ParallelZipEnumerator<TFirst, TSecond, TResult, TFirstEnumerator, 
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (_firstItems is not null)

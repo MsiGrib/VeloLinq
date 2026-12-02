@@ -2,6 +2,13 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates elements of an inner sequence after projecting each element using a selector.
+/// </summary>
+/// <typeparam name="T">The element type of the source sequence.</typeparam>
+/// <typeparam name="TResult">The type of the projected result elements.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
+/// <typeparam name="TSelector">The selector type applied to each element.</typeparam>
 public struct SelectEnumerator<T, TResult, TEnumerator, TSelector> : IVeloEnumerator<TResult>
     where TEnumerator : struct, IVeloEnumerator<T>
     where TSelector : ISelector<T, TResult>
@@ -10,6 +17,7 @@ public struct SelectEnumerator<T, TResult, TEnumerator, TSelector> : IVeloEnumer
     private TSelector _selector;
     private TResult _current;
 
+    /// <inheritdoc />
     public readonly TResult Current => _current;
 
     internal SelectEnumerator(TEnumerator inner, TSelector selector)
@@ -19,6 +27,7 @@ public struct SelectEnumerator<T, TResult, TEnumerator, TSelector> : IVeloEnumer
         _current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (!_inner.MoveNext())
@@ -28,6 +37,7 @@ public struct SelectEnumerator<T, TResult, TEnumerator, TSelector> : IVeloEnumer
         return true;
     }
 
+    /// <inheritdoc />
     public void Dispose()
         => _inner.Dispose();
 }

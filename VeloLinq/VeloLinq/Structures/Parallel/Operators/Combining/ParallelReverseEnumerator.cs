@@ -5,6 +5,11 @@ using VeloLinq.Structures.Parallel.Abstractions;
 
 namespace VeloLinq.Structures.Parallel.Operators;
 
+/// <summary>
+/// Enumerates elements of a source in reverse order for parallel execution.
+/// </summary>
+/// <typeparam name="T">The type of elements yielded by the enumerator.</typeparam>
+/// <typeparam name="TEnumerator">The type of the underlying enumerator.</typeparam>
 public struct ParallelReverseEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -17,6 +22,7 @@ public struct ParallelReverseEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     private bool _initialized;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current
     {
         [MethodImpl(MethodImplOptions.AggressiveInlining)]
@@ -47,6 +53,7 @@ public struct ParallelReverseEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         _current = default!;
     }
 
+    /// <inheritdoc />
     [MethodImpl(MethodImplOptions.AggressiveInlining)]
     public bool MoveNext()
     {
@@ -134,6 +141,7 @@ public struct ParallelReverseEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         }
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (!_initialized)
