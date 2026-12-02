@@ -2,6 +2,12 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates elements of a span-compatible sequence that satisfy a predicate.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
+/// <typeparam name="TPredicate">The predicate type used to filter elements.</typeparam>
 public ref struct SpanWhereEnumerator<T, TEnumerator, TPredicate>
     : IVeloEnumerator<T>
     where TEnumerator : IVeloEnumerator<T>, allows ref struct
@@ -11,6 +17,7 @@ public ref struct SpanWhereEnumerator<T, TEnumerator, TPredicate>
     private TPredicate _predicate;
     private T _current;
 
+    /// <inheritdoc />
     public readonly T Current => _current;
 
     internal SpanWhereEnumerator(TEnumerator inner, TPredicate predicate)
@@ -20,6 +27,7 @@ public ref struct SpanWhereEnumerator<T, TEnumerator, TPredicate>
         _current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         while (_inner.MoveNext())
@@ -37,6 +45,7 @@ public ref struct SpanWhereEnumerator<T, TEnumerator, TPredicate>
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose()
         => _inner.Dispose();
 }

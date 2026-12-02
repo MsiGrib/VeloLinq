@@ -3,6 +3,14 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Represents a sequence source that groups elements of an inner source by key.
+/// </summary>
+/// <typeparam name="T">The element type of the source sequence.</typeparam>
+/// <typeparam name="TKey">The type of the grouping key.</typeparam>
+/// <typeparam name="TElement">The type of elements in each grouping.</typeparam>
+/// <typeparam name="TSource">The underlying source type.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public readonly struct GroupBySource<T, TKey, TElement, TSource, TEnumerator>
     : IVeloSource<IGrouping<TKey, TElement>, GroupByEnumerator<T, TKey, TElement, TEnumerator>>
     where TSource : struct, IVeloSource<T, TEnumerator>
@@ -13,6 +21,7 @@ public readonly struct GroupBySource<T, TKey, TElement, TSource, TEnumerator>
     private readonly Func<T, TElement> _elementSelector;
     private readonly IEqualityComparer<TKey>? _comparer;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -32,9 +41,11 @@ public readonly struct GroupBySource<T, TKey, TElement, TSource, TEnumerator>
         _comparer = comparer;
     }
 
+    /// <inheritdoc />
     public GroupByEnumerator<T, TKey, TElement, TEnumerator> GetEnumerator()
         => new(_source.GetEnumerator(), _keySelector, _elementSelector, _comparer);
 
+    /// <inheritdoc />
     public int Count()
     {
         GroupByEnumerator<T, TKey, TElement, TEnumerator> enumerator = GetEnumerator();

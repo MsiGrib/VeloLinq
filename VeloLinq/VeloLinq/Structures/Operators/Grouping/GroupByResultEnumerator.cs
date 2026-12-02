@@ -3,6 +3,14 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates projected results produced from each key group of an inner sequence.
+/// </summary>
+/// <typeparam name="T">The element type of the source sequence.</typeparam>
+/// <typeparam name="TKey">The type of the grouping key.</typeparam>
+/// <typeparam name="TElement">The type of elements in each grouping.</typeparam>
+/// <typeparam name="TResult">The type of the projected result for each group.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct GroupByResultEnumerator<T, TKey, TElement, TResult, TEnumerator> : IVeloEnumerator<TResult>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -15,6 +23,7 @@ public struct GroupByResultEnumerator<T, TKey, TElement, TResult, TEnumerator> :
     private int _index;
     private bool _innerDisposed;
 
+    /// <inheritdoc />
     public TResult Current { get; private set; }
 
     internal GroupByResultEnumerator(
@@ -35,6 +44,7 @@ public struct GroupByResultEnumerator<T, TKey, TElement, TResult, TEnumerator> :
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_groups is null)
@@ -69,6 +79,7 @@ public struct GroupByResultEnumerator<T, TKey, TElement, TResult, TEnumerator> :
         return true;
     }
 
+    /// <inheritdoc />
     public void Dispose()
     {
         if (!_innerDisposed)

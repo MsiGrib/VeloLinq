@@ -3,6 +3,11 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates distinct elements from an inner sequence using an equality comparer.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct DistinctEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -10,6 +15,7 @@ public struct DistinctEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     private readonly IEqualityComparer<T> _comparer;
     private HashSet<T>? _seen;
 
+    /// <inheritdoc />
     public T Current { get; private set; }
 
     internal DistinctEnumerator(TEnumerator inner, IEqualityComparer<T> comparer)
@@ -20,6 +26,7 @@ public struct DistinctEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         _seen ??= [with(_comparer)];
@@ -36,5 +43,6 @@ public struct DistinctEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose() => _inner.Dispose();
 }

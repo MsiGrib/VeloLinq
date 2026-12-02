@@ -3,6 +3,16 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates the results of an inner equijoin between an outer sequence and an inner sequence.
+/// </summary>
+/// <typeparam name="TOuter">The element type of the outer sequence.</typeparam>
+/// <typeparam name="TInner">The element type of the inner sequence.</typeparam>
+/// <typeparam name="TKey">The type of the join key.</typeparam>
+/// <typeparam name="TResult">The type of the projected result elements.</typeparam>
+/// <typeparam name="TOuterEnumerator">The enumerator type for the outer sequence.</typeparam>
+/// <typeparam name="TInnerSource">The source type for the inner sequence.</typeparam>
+/// <typeparam name="TInnerEnumerator">The enumerator type for the inner sequence.</typeparam>
 public struct JoinEnumerator<TOuter, TInner, TKey, TResult, TOuterEnumerator, TInnerSource, TInnerEnumerator> : IVeloEnumerator<TResult>
     where TOuterEnumerator : struct, IVeloEnumerator<TOuter>
     where TInnerSource : struct, IVeloSource<TInner, TInnerEnumerator>
@@ -19,6 +29,7 @@ public struct JoinEnumerator<TOuter, TInner, TKey, TResult, TOuterEnumerator, TI
     private int _matchIndex;
     private TOuter _currentOuter;
 
+    /// <inheritdoc />
     public TResult Current { get; private set; }
 
     internal JoinEnumerator(TOuterEnumerator outer, TInnerSource innerSource,
@@ -38,6 +49,7 @@ public struct JoinEnumerator<TOuter, TInner, TKey, TResult, TOuterEnumerator, TI
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_lookup is null)
@@ -103,5 +115,6 @@ public struct JoinEnumerator<TOuter, TInner, TKey, TResult, TOuterEnumerator, TI
         return lookup;
     }
 
+    /// <inheritdoc />
     public void Dispose() => _outer.Dispose();
 }

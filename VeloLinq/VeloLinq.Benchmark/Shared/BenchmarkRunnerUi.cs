@@ -65,14 +65,16 @@ internal static class BenchmarkRunnerUi
     private static int GetCategoryOrder(string? ns)
     {
         if (ns is null)
-            return 3;
+            return 4;
         if (ns.EndsWith(".Aggregations", StringComparison.Ordinal))
             return 0;
         if (ns.EndsWith(".Materialization", StringComparison.Ordinal))
             return 1;
         if (ns.EndsWith(".Pipelines", StringComparison.Ordinal))
             return 2;
-        return 3;
+        if (ns.EndsWith(".Parallel", StringComparison.Ordinal))
+            return 3;
+        return 4;
     }
 
     private static string GetCategoryLabel(string? ns)
@@ -85,6 +87,8 @@ internal static class BenchmarkRunnerUi
             return "Materialization";
         if (ns.EndsWith(".Pipelines", StringComparison.Ordinal))
             return "Pipelines";
+        if (ns.EndsWith(".Parallel", StringComparison.Ordinal))
+            return "Parallel";
         return "Other";
     }
 
@@ -143,7 +147,7 @@ internal static class BenchmarkRunnerUi
 
         Console.WriteLine();
         WriteColored("  Enter selection:", ConsoleColor.White);
-        WriteColored("    * or Enter = all | agg / mat / pipe = category | 0 5 32 or 0-15 = indices | *Sum* = wildcard", ConsoleColor.DarkGray);
+        WriteColored("    * or Enter = all | agg / mat / pipe / par = category | 0 5 32 or 0-15 = indices | *Sum* = wildcard", ConsoleColor.DarkGray);
         Console.Write("  Selection [default=*]: ");
 
         string? input = Console.ReadLine()?.Trim();
@@ -170,6 +174,12 @@ internal static class BenchmarkRunnerUi
             if (token.Equals("pipe", StringComparison.OrdinalIgnoreCase))
             {
                 filters.Add("*.Pipelines.*");
+                continue;
+            }
+
+            if (token.Equals("par", StringComparison.OrdinalIgnoreCase))
+            {
+                filters.Add("*.Parallel.*");
                 continue;
             }
 

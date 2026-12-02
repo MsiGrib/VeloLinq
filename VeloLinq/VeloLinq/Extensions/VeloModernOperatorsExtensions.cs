@@ -7,12 +7,37 @@ namespace VeloLinq.Extensions;
 
 public static partial class VeloExtensions
 {
+    /// <summary>
+    /// Returns a specified range of contiguous elements from a sequence.
+    /// </summary>
+    /// <typeparam name="T">The type of the elements of <paramref name="source"/>.</typeparam>
+    /// <typeparam name="TSource">The value-type sequence source.</typeparam>
+    /// <typeparam name="TEnumerator">The value-type enumerator.</typeparam>
+    /// <param name="source">The sequence to return elements from.</param>
+    /// <param name="range">The range of elements to return, which may use indices from the start or end.</param>
+    /// <returns>A sequence that contains the specified <paramref name="range"/> of elements from <paramref name="source"/>.</returns>
     public static VeloSequence<T, TakeRangeSource<T, TSource, TEnumerator>, TakeRangeEnumerator<T, TEnumerator>>
         Take<T, TSource, TEnumerator>(this VeloSequence<T, TSource, TEnumerator> source, Range range)
             where TSource : struct, IVeloSource<T, TEnumerator>
             where TEnumerator : struct, IVeloEnumerator<T>
         => new(new TakeRangeSource<T, TSource, TEnumerator>(source.Source, range));
 
+    /// <summary>
+    /// Produces a sequence of tuples with elements from three specified sequences.
+    /// </summary>
+    /// <typeparam name="TFirst">The type of the elements of the first input sequence.</typeparam>
+    /// <typeparam name="TSecond">The type of the elements of the second input sequence.</typeparam>
+    /// <typeparam name="TThird">The type of the elements of the third input sequence.</typeparam>
+    /// <typeparam name="TFirstSource">The value-type source of the first sequence.</typeparam>
+    /// <typeparam name="TFirstEnumerator">The value-type enumerator of the first sequence.</typeparam>
+    /// <typeparam name="TSecondSource">The value-type source of the second sequence.</typeparam>
+    /// <typeparam name="TSecondEnumerator">The value-type enumerator of the second sequence.</typeparam>
+    /// <typeparam name="TThirdSource">The value-type source of the third sequence.</typeparam>
+    /// <typeparam name="TThirdEnumerator">The value-type enumerator of the third sequence.</typeparam>
+    /// <param name="first">The first sequence to merge.</param>
+    /// <param name="second">The second sequence to merge.</param>
+    /// <param name="third">The third sequence to merge.</param>
+    /// <returns>A sequence of <c>(First, Second, Third)</c> tuples.</returns>
     public static VeloSequence<(TFirst First, TSecond Second, TThird Third),
         ZipThreeSource<TFirst, TSecond, TThird, (TFirst First, TSecond Second, TThird Third),
             TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator, TThirdSource, TThirdEnumerator>,
@@ -55,6 +80,25 @@ public static partial class VeloExtensions
         );
     }
 
+    /// <summary>
+    /// Applies a specified function to the corresponding elements of three sequences, producing a sequence of the results.
+    /// </summary>
+    /// <typeparam name="TFirst">The type of the elements of the first input sequence.</typeparam>
+    /// <typeparam name="TSecond">The type of the elements of the second input sequence.</typeparam>
+    /// <typeparam name="TThird">The type of the elements of the third input sequence.</typeparam>
+    /// <typeparam name="TResult">The type of the elements of the result sequence.</typeparam>
+    /// <typeparam name="TFirstSource">The value-type source of the first sequence.</typeparam>
+    /// <typeparam name="TFirstEnumerator">The value-type enumerator of the first sequence.</typeparam>
+    /// <typeparam name="TSecondSource">The value-type source of the second sequence.</typeparam>
+    /// <typeparam name="TSecondEnumerator">The value-type enumerator of the second sequence.</typeparam>
+    /// <typeparam name="TThirdSource">The value-type source of the third sequence.</typeparam>
+    /// <typeparam name="TThirdEnumerator">The value-type enumerator of the third sequence.</typeparam>
+    /// <param name="first">The first sequence to merge.</param>
+    /// <param name="second">The second sequence to merge.</param>
+    /// <param name="third">The third sequence to merge.</param>
+    /// <param name="resultSelector">A function that specifies how to merge the elements from the three sequences.</param>
+    /// <returns>A sequence that contains merged elements of the three input sequences.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="resultSelector"/> is <see langword="null"/>.</exception>
     public static VeloSequence<TResult,
         ZipThreeSource<TFirst, TSecond, TThird, TResult,
             TFirstSource, TFirstEnumerator, TSecondSource, TSecondEnumerator, TThirdSource, TThirdEnumerator>,
@@ -98,6 +142,19 @@ public static partial class VeloExtensions
         );
     }
 
+    /// <summary>
+    /// Produces a sequence of tuples with elements from a sequence and two <see cref="IEnumerable{T}"/> sequences.
+    /// </summary>
+    /// <typeparam name="TFirst">The type of the elements of the first input sequence.</typeparam>
+    /// <typeparam name="TSecond">The type of the elements of the second input sequence.</typeparam>
+    /// <typeparam name="TThird">The type of the elements of the third input sequence.</typeparam>
+    /// <typeparam name="TFirstSource">The value-type source of the first sequence.</typeparam>
+    /// <typeparam name="TFirstEnumerator">The value-type enumerator of the first sequence.</typeparam>
+    /// <param name="first">The first sequence to merge.</param>
+    /// <param name="second">The second enumerable sequence to merge.</param>
+    /// <param name="third">The third enumerable sequence to merge.</param>
+    /// <returns>A sequence of <c>(First, Second, Third)</c> tuples.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="second"/> or <paramref name="third"/> is <see langword="null"/>.</exception>
     public static VeloSequence<(TFirst First, TSecond Second, TThird Third),
         ZipThreeSource<TFirst, TSecond, TThird, (TFirst First, TSecond Second, TThird Third),
             TFirstSource, TFirstEnumerator,
@@ -140,6 +197,21 @@ resultSelector
         );
     }
 
+    /// <summary>
+    /// Applies a specified function to the corresponding elements of a sequence and two <see cref="IEnumerable{T}"/> sequences, producing a sequence of the results.
+    /// </summary>
+    /// <typeparam name="TFirst">The type of the elements of the first input sequence.</typeparam>
+    /// <typeparam name="TSecond">The type of the elements of the second input sequence.</typeparam>
+    /// <typeparam name="TThird">The type of the elements of the third input sequence.</typeparam>
+    /// <typeparam name="TResult">The type of the elements of the result sequence.</typeparam>
+    /// <typeparam name="TFirstSource">The value-type source of the first sequence.</typeparam>
+    /// <typeparam name="TFirstEnumerator">The value-type enumerator of the first sequence.</typeparam>
+    /// <param name="first">The first sequence to merge.</param>
+    /// <param name="second">The second enumerable sequence to merge.</param>
+    /// <param name="third">The third enumerable sequence to merge.</param>
+    /// <param name="resultSelector">A function that specifies how to merge the elements from the three sequences.</param>
+    /// <returns>A sequence that contains merged elements of the three input sequences.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="second"/>, <paramref name="third"/>, or <paramref name="resultSelector"/> is <see langword="null"/>.</exception>
     public static VeloSequence<TResult,
         ZipThreeSource<TFirst, TSecond, TThird, TResult,
             TFirstSource, TFirstEnumerator,
@@ -181,6 +253,24 @@ resultSelector
         );
     }
 
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys, preserving unmatched elements from the outer sequence.
+    /// </summary>
+    /// <typeparam name="TOuter">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="TInner">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="TKey">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="TResult">The type of the result elements.</typeparam>
+    /// <typeparam name="TOuterSource">The value-type source of the outer sequence.</typeparam>
+    /// <typeparam name="TOuterEnumerator">The value-type enumerator of the outer sequence.</typeparam>
+    /// <typeparam name="TInnerSource">The value-type source of the inner sequence.</typeparam>
+    /// <typeparam name="TInnerEnumerator">The value-type enumerator of the inner sequence.</typeparam>
+    /// <param name="outer">The first sequence to join.</param>
+    /// <param name="inner">The sequence to join to the first sequence.</param>
+    /// <param name="outerKeySelector">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="innerKeySelector">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">A function to create a result element from an outer element and a matching or default inner element.</param>
+    /// <param name="comparer">An optional <see cref="IEqualityComparer{T}"/> to hash and compare keys.</param>
+    /// <returns>A sequence containing the left outer join results.</returns>
     public static VeloSequence<TResult,
         OuterJoinSource<TOuter, TInner, TKey, TResult,
             TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>,
@@ -201,6 +291,25 @@ resultSelector
             TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>(
             outer.Source, inner.Source, outerKeySelector, innerKeySelector, resultSelector, comparer));
 
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys, preserving unmatched elements from the inner sequence.
+    /// </summary>
+    /// <typeparam name="TOuter">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="TInner">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="TKey">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="TResult">The type of the result elements.</typeparam>
+    /// <typeparam name="TOuterSource">The value-type source of the outer sequence.</typeparam>
+    /// <typeparam name="TOuterEnumerator">The value-type enumerator of the outer sequence.</typeparam>
+    /// <typeparam name="TInnerSource">The value-type source of the inner sequence.</typeparam>
+    /// <typeparam name="TInnerEnumerator">The value-type enumerator of the inner sequence.</typeparam>
+    /// <param name="outer">The first sequence to join.</param>
+    /// <param name="inner">The sequence to join to the first sequence.</param>
+    /// <param name="outerKeySelector">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="innerKeySelector">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">A function to create a result element from a matching or default outer element and an inner element.</param>
+    /// <param name="comparer">An optional <see cref="IEqualityComparer{T}"/> to hash and compare keys.</param>
+    /// <returns>A sequence containing the right outer join results.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="resultSelector"/> is <see langword="null"/>.</exception>
     public static VeloSequence<TResult,
         OuterJoinSource<TInner, TOuter, TKey, TResult,
             TInnerSource, TInnerEnumerator, TOuterSource, TOuterEnumerator>,
@@ -243,6 +352,23 @@ resultSelector
         );
     }
 
+    /// <summary>
+    /// Correlates the elements of a sequence and an <see cref="IEnumerable{T}"/> based on matching keys, preserving unmatched elements from the outer sequence.
+    /// </summary>
+    /// <typeparam name="TOuter">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="TInner">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="TKey">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="TResult">The type of the result elements.</typeparam>
+    /// <typeparam name="TOuterSource">The value-type source of the outer sequence.</typeparam>
+    /// <typeparam name="TOuterEnumerator">The value-type enumerator of the outer sequence.</typeparam>
+    /// <param name="outer">The first sequence to join.</param>
+    /// <param name="inner">The enumerable sequence to join to the first sequence.</param>
+    /// <param name="outerKeySelector">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="innerKeySelector">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">A function to create a result element from an outer element and a matching or default inner element.</param>
+    /// <param name="comparer">An optional <see cref="IEqualityComparer{T}"/> to hash and compare keys.</param>
+    /// <returns>A sequence containing the left outer join results.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="inner"/> is <see langword="null"/>.</exception>
     public static VeloSequence<TResult,
         OuterJoinSource<TOuter, TInner, TKey, TResult,
             TOuterSource, TOuterEnumerator, EnumerableSource<TInner>, EnumerableEnumerator<TInner>>,
@@ -263,6 +389,23 @@ resultSelector
         return outer.LeftJoin(inner.AsVelo(), outerKeySelector, innerKeySelector, resultSelector, comparer);
     }
 
+    /// <summary>
+    /// Correlates the elements of a sequence and an <see cref="IEnumerable{T}"/> based on matching keys, preserving unmatched elements from the inner sequence.
+    /// </summary>
+    /// <typeparam name="TOuter">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="TInner">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="TKey">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="TResult">The type of the result elements.</typeparam>
+    /// <typeparam name="TOuterSource">The value-type source of the outer sequence.</typeparam>
+    /// <typeparam name="TOuterEnumerator">The value-type enumerator of the outer sequence.</typeparam>
+    /// <param name="outer">The first sequence to join.</param>
+    /// <param name="inner">The enumerable sequence to join to the first sequence.</param>
+    /// <param name="outerKeySelector">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="innerKeySelector">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="resultSelector">A function to create a result element from a matching or default outer element and an inner element.</param>
+    /// <param name="comparer">An optional <see cref="IEqualityComparer{T}"/> to hash and compare keys.</param>
+    /// <returns>A sequence containing the right outer join results.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="inner"/> is <see langword="null"/>.</exception>
     public static VeloSequence<TResult,
         OuterJoinSource<TInner, TOuter, TKey, TResult,
             EnumerableSource<TInner>, EnumerableEnumerator<TInner>, TOuterSource, TOuterEnumerator>,
@@ -282,6 +425,23 @@ resultSelector
 
         return outer.RightJoin(inner.AsVelo(), outerKeySelector, innerKeySelector, resultSelector, comparer);
     }
+
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys, preserving unmatched elements from the outer sequence as tuples.
+    /// </summary>
+    /// <typeparam name="TOuter">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="TInner">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="TKey">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="TOuterSource">The value-type source of the outer sequence.</typeparam>
+    /// <typeparam name="TOuterEnumerator">The value-type enumerator of the outer sequence.</typeparam>
+    /// <typeparam name="TInnerSource">The value-type source of the inner sequence.</typeparam>
+    /// <typeparam name="TInnerEnumerator">The value-type enumerator of the inner sequence.</typeparam>
+    /// <param name="outer">The first sequence to join.</param>
+    /// <param name="inner">The sequence to join to the first sequence.</param>
+    /// <param name="outerKeySelector">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="innerKeySelector">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="comparer">An optional <see cref="IEqualityComparer{T}"/> to hash and compare keys.</param>
+    /// <returns>A sequence of <c>(Outer, Inner)</c> tuples representing the left outer join.</returns>
     public static VeloSequence<(TOuter Outer, TInner? Inner),
         OuterJoinSource<TOuter, TInner, TKey, (TOuter Outer, TInner? Inner), TOuterSource, TOuterEnumerator, TInnerSource, TInnerEnumerator>,
         OuterJoinEnumerator<TOuter, TInner, TKey, (TOuter Outer, TInner? Inner), TOuterEnumerator, TInnerSource, TInnerEnumerator>>
@@ -298,6 +458,21 @@ resultSelector
         => outer.LeftJoin(inner, outerKeySelector, innerKeySelector,
             static (outerItem, innerItem) => (outerItem, (TInner?)innerItem), comparer);
 
+    /// <summary>
+    /// Correlates the elements of a sequence and an <see cref="IEnumerable{T}"/> based on matching keys, preserving unmatched elements from the outer sequence as tuples.
+    /// </summary>
+    /// <typeparam name="TOuter">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="TInner">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="TKey">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="TOuterSource">The value-type source of the outer sequence.</typeparam>
+    /// <typeparam name="TOuterEnumerator">The value-type enumerator of the outer sequence.</typeparam>
+    /// <param name="outer">The first sequence to join.</param>
+    /// <param name="inner">The enumerable sequence to join to the first sequence.</param>
+    /// <param name="outerKeySelector">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="innerKeySelector">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="comparer">An optional <see cref="IEqualityComparer{T}"/> to hash and compare keys.</param>
+    /// <returns>A sequence of <c>(Outer, Inner)</c> tuples representing the left outer join.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="inner"/> is <see langword="null"/>.</exception>
     public static VeloSequence<(TOuter Outer, TInner? Inner),
         OuterJoinSource<TOuter, TInner, TKey, (TOuter Outer, TInner? Inner), TOuterSource, TOuterEnumerator, EnumerableSource<TInner>, EnumerableEnumerator<TInner>>,
         OuterJoinEnumerator<TOuter, TInner, TKey, (TOuter Outer, TInner? Inner), TOuterEnumerator, EnumerableSource<TInner>, EnumerableEnumerator<TInner>>>
@@ -315,6 +490,22 @@ resultSelector
         return outer.LeftJoin(inner.AsVelo(), outerKeySelector, innerKeySelector, comparer);
     }
 
+    /// <summary>
+    /// Correlates the elements of two sequences based on matching keys, preserving unmatched elements from the inner sequence as tuples.
+    /// </summary>
+    /// <typeparam name="TOuter">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="TInner">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="TKey">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="TOuterSource">The value-type source of the outer sequence.</typeparam>
+    /// <typeparam name="TOuterEnumerator">The value-type enumerator of the outer sequence.</typeparam>
+    /// <typeparam name="TInnerSource">The value-type source of the inner sequence.</typeparam>
+    /// <typeparam name="TInnerEnumerator">The value-type enumerator of the inner sequence.</typeparam>
+    /// <param name="outer">The first sequence to join.</param>
+    /// <param name="inner">The sequence to join to the first sequence.</param>
+    /// <param name="outerKeySelector">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="innerKeySelector">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="comparer">An optional <see cref="IEqualityComparer{T}"/> to hash and compare keys.</param>
+    /// <returns>A sequence of <c>(Outer, Inner)</c> tuples representing the right outer join.</returns>
     public static VeloSequence<(TOuter? Outer, TInner Inner),
         OuterJoinSource<TInner, TOuter, TKey, (TOuter? Outer, TInner Inner), TInnerSource, TInnerEnumerator, TOuterSource, TOuterEnumerator>,
         OuterJoinEnumerator<TInner, TOuter, TKey, (TOuter? Outer, TInner Inner), TInnerEnumerator, TOuterSource, TOuterEnumerator>>
@@ -331,6 +522,21 @@ resultSelector
         => outer.RightJoin(inner, outerKeySelector, innerKeySelector,
             static (outerItem, innerItem) => ((TOuter?)outerItem, innerItem), comparer);
 
+    /// <summary>
+    /// Correlates the elements of a sequence and an <see cref="IEnumerable{T}"/> based on matching keys, preserving unmatched elements from the inner sequence as tuples.
+    /// </summary>
+    /// <typeparam name="TOuter">The type of the elements of the first sequence.</typeparam>
+    /// <typeparam name="TInner">The type of the elements of the second sequence.</typeparam>
+    /// <typeparam name="TKey">The type of the keys returned by the key selector functions.</typeparam>
+    /// <typeparam name="TOuterSource">The value-type source of the outer sequence.</typeparam>
+    /// <typeparam name="TOuterEnumerator">The value-type enumerator of the outer sequence.</typeparam>
+    /// <param name="outer">The first sequence to join.</param>
+    /// <param name="inner">The enumerable sequence to join to the first sequence.</param>
+    /// <param name="outerKeySelector">A function to extract the join key from each element of the first sequence.</param>
+    /// <param name="innerKeySelector">A function to extract the join key from each element of the second sequence.</param>
+    /// <param name="comparer">An optional <see cref="IEqualityComparer{T}"/> to hash and compare keys.</param>
+    /// <returns>A sequence of <c>(Outer, Inner)</c> tuples representing the right outer join.</returns>
+    /// <exception cref="ArgumentNullException">Thrown when <paramref name="inner"/> is <see langword="null"/>.</exception>
     public static VeloSequence<(TOuter? Outer, TInner Inner),
         OuterJoinSource<TInner, TOuter, TKey, (TOuter? Outer, TInner Inner), EnumerableSource<TInner>, EnumerableEnumerator<TInner>, TOuterSource, TOuterEnumerator>,
         OuterJoinEnumerator<TInner, TOuter, TKey, (TOuter? Outer, TInner Inner), EnumerableEnumerator<TInner>, TOuterSource, TOuterEnumerator>>

@@ -3,6 +3,11 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates an inner sequence, or yields a single default value if the inner sequence is empty.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct DefaultIfEmptyEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -12,6 +17,7 @@ public struct DefaultIfEmptyEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     private bool _emittedDefault;
     private bool _started;
 
+    /// <inheritdoc />
     public T Current { get; private set; }
 
     internal DefaultIfEmptyEnumerator(TEnumerator inner, T defaultValue)
@@ -24,6 +30,7 @@ public struct DefaultIfEmptyEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_inner.MoveNext())
@@ -48,5 +55,6 @@ public struct DefaultIfEmptyEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         return false;
     }
 
+    /// <inheritdoc />
     public void Dispose() => _inner.Dispose();
 }

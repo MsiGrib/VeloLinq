@@ -3,6 +3,14 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Represents a sequence source that projects each element into a collection and flattens the results.
+/// </summary>
+/// <typeparam name="TSourceItem">The element type of the outer sequence.</typeparam>
+/// <typeparam name="TCollection">The element type of the intermediate sub-collections.</typeparam>
+/// <typeparam name="TResult">The type of the projected result elements.</typeparam>
+/// <typeparam name="TSource">The underlying outer source type.</typeparam>
+/// <typeparam name="TEnumerator">The underlying outer enumerator type.</typeparam>
 public readonly struct SelectManySource<TSourceItem, TCollection, TResult, TSource, TEnumerator>
     : IVeloSource<TResult, SelectManyEnumerator<TSourceItem, TCollection, TResult, TEnumerator>>
     where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
@@ -12,6 +20,7 @@ public readonly struct SelectManySource<TSourceItem, TCollection, TResult, TSour
     private readonly Func<TSourceItem, IEnumerable<TCollection>> _collectionSelector;
     private readonly Func<TSourceItem, TCollection, TResult> _resultSelector;
 
+    /// <inheritdoc />
     public SequenceInfo Info => new(null, null, false, (_source.Info.IsKnownEmpty || _source.Info.ExactCount == 0), false);
 
     internal SelectManySource(
@@ -26,9 +35,11 @@ public readonly struct SelectManySource<TSourceItem, TCollection, TResult, TSour
         _resultSelector = resultSelector;
     }
 
+    /// <inheritdoc />
     public SelectManyEnumerator<TSourceItem, TCollection, TResult, TEnumerator> GetEnumerator()
         => new(_source.GetEnumerator(), _collectionSelector, _resultSelector);
 
+    /// <inheritdoc />
     public int Count()
     {
         SelectManyEnumerator<TSourceItem, TCollection, TResult, TEnumerator> enumerator = GetEnumerator();

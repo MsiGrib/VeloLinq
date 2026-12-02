@@ -3,6 +3,11 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates up to a specified number of trailing elements from an inner sequence.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct TakeLastEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
@@ -10,6 +15,7 @@ public struct TakeLastEnumerator<T, TEnumerator> : IVeloEnumerator<T>
     private readonly int _count;
     private Queue<T>? _buffer;
     private bool _innerDisposed;
+    /// <inheritdoc />
     public T Current { get; private set; }
     internal TakeLastEnumerator(TEnumerator inner, int count)
     {
@@ -19,6 +25,7 @@ public struct TakeLastEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         _innerDisposed = false;
         Current = default!;
     }
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_buffer is null)
@@ -49,6 +56,7 @@ public struct TakeLastEnumerator<T, TEnumerator> : IVeloEnumerator<T>
         Current = _buffer.Dequeue();
         return true;
     }
+    /// <inheritdoc />
     public void Dispose()
     {
         if (!_innerDisposed)

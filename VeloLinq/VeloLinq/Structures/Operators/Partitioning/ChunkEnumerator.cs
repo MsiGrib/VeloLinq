@@ -3,12 +3,18 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Enumerates fixed-size array chunks produced from an inner sequence.
+/// </summary>
+/// <typeparam name="T">The type of elements in the sequence.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public struct ChunkEnumerator<T, TEnumerator> : IVeloEnumerator<T[]>
     where TEnumerator : struct, IVeloEnumerator<T>
 {
     private TEnumerator _inner;
     private readonly int _size;
 
+    /// <inheritdoc />
     public T[] Current { get; private set; }
 
     internal ChunkEnumerator(TEnumerator inner, int size)
@@ -18,6 +24,7 @@ public struct ChunkEnumerator<T, TEnumerator> : IVeloEnumerator<T[]>
         Current = [];
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (!_inner.MoveNext())
@@ -37,5 +44,6 @@ public struct ChunkEnumerator<T, TEnumerator> : IVeloEnumerator<T[]>
         return true;
     }
 
+    /// <inheritdoc />
     public void Dispose() => _inner.Dispose();
 }

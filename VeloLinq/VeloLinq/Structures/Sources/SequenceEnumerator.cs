@@ -3,6 +3,10 @@ using VeloLinq.Interfaces;
 
 namespace VeloLinq.Structures.Sources;
 
+/// <summary>
+/// Enumerates a bounded numeric sequence from a start value to an inclusive end value with a fixed step.
+/// </summary>
+/// <typeparam name="T">The numeric element type.</typeparam>
 public struct SequenceEnumerator<T> : IVeloEnumerator<T>
     where T : INumber<T>
 {
@@ -13,6 +17,7 @@ public struct SequenceEnumerator<T> : IVeloEnumerator<T>
     private bool _started;
     private bool _finished;
 
+    /// <inheritdoc />
     public T Current { get; private set; }
 
     internal SequenceEnumerator(T start, T endInclusive, T step, bool ascending)
@@ -26,6 +31,7 @@ public struct SequenceEnumerator<T> : IVeloEnumerator<T>
         Current = default!;
     }
 
+    /// <inheritdoc />
     public bool MoveNext()
     {
         if (_finished)
@@ -63,5 +69,6 @@ public struct SequenceEnumerator<T> : IVeloEnumerator<T>
         return true;
     }
 
+    /// <inheritdoc />
     public readonly void Dispose() { }
 }

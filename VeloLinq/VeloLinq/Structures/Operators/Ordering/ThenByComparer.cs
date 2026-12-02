@@ -3,6 +3,12 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Represents a secondary ordering comparer chained onto a previous <see cref="IOrderedComparer{T}"/>.
+/// </summary>
+/// <typeparam name="T">The type of elements being ordered.</typeparam>
+/// <typeparam name="TKey">The type of the secondary sort key.</typeparam>
+/// <typeparam name="TPreviousComparer">The type of the preceding ordered comparer.</typeparam>
 public readonly struct ThenByComparer<T, TKey, TPreviousComparer> : IOrderedComparer<T>
     where TPreviousComparer : struct, IOrderedComparer<T>
 {
@@ -20,6 +26,7 @@ public readonly struct ThenByComparer<T, TKey, TPreviousComparer> : IOrderedComp
         _descending = descending;
     }
 
+    /// <inheritdoc />
     public IComparer<IndexedValue<T>> CreateKeyComparer(IndexedValue<T>[] items)
     {
         IComparer<IndexedValue<T>> previous = _previous.CreateKeyComparer(items);

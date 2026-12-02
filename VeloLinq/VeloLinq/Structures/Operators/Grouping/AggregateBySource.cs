@@ -3,6 +3,14 @@ using VeloLinq.Structures.Abstractions;
 
 namespace VeloLinq.Structures.Operators;
 
+/// <summary>
+/// Represents a sequence source that aggregates elements of an inner source by key.
+/// </summary>
+/// <typeparam name="TSourceItem">The element type of the source sequence.</typeparam>
+/// <typeparam name="TKey">The type of the grouping key.</typeparam>
+/// <typeparam name="TAccumulate">The type of the accumulated value per key.</typeparam>
+/// <typeparam name="TSource">The underlying source type.</typeparam>
+/// <typeparam name="TEnumerator">The underlying enumerator type.</typeparam>
 public readonly struct AggregateBySource<TSourceItem, TKey, TAccumulate, TSource, TEnumerator>
     : IVeloSource<KeyValuePair<TKey, TAccumulate>, AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator>>
     where TSource : struct, IVeloSource<TSourceItem, TEnumerator>
@@ -14,6 +22,7 @@ public readonly struct AggregateBySource<TSourceItem, TKey, TAccumulate, TSource
     private readonly Func<TAccumulate, TSourceItem, TAccumulate> _accumulator;
     private readonly IEqualityComparer<TKey>? _comparer;
 
+    /// <inheritdoc />
     public SequenceInfo Info
     {
         get
@@ -48,9 +57,11 @@ public readonly struct AggregateBySource<TSourceItem, TKey, TAccumulate, TSource
         _comparer = comparer;
     }
 
+    /// <inheritdoc />
     public AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator> GetEnumerator()
         => new(_source.GetEnumerator(), _keySelector, _seedSelector, _accumulator, _comparer);
 
+    /// <inheritdoc />
     public int Count()
     {
         AggregateByEnumerator<TSourceItem, TKey, TAccumulate, TEnumerator> enumerator = GetEnumerator();
