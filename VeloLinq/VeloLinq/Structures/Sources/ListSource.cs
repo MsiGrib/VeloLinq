@@ -7,6 +7,8 @@ public readonly struct ListSource<T> : IVeloSource<T, ListEnumerator<T>>
 {
     private readonly List<T> _items;
 
+    internal List<T> Items => _items;
+
     public SequenceInfo Info => new(
         _items.Count,
         _items.Count,

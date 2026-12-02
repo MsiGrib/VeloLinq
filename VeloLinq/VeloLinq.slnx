@@ -1,5 +1,6 @@
 <Solution>
   <Project Path="VeloLinq/VeloLinq.csproj" />
   <Project Path="VeloLinq.Benchmark/VeloLinq.Benchmark.csproj" />
+  <Project Path="VeloLinq.Parallel.Tests/VeloLinq.Parallel.Tests.csproj" />
   <Project Path="VeloLinq.Tests/VeloLinq.Tests.csproj" />
 </Solution>

@@ -7,6 +7,8 @@ public readonly struct ArraySource<T> : IVeloSource<T, ArrayEnumerator<T>>
 {
     private readonly T[] _items;
 
+    internal T[] Items => _items;
+
     public SequenceInfo Info => new(
         _items.Length,
         _items.Length,

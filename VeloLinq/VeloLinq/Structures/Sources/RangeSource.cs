@@ -8,6 +8,9 @@ public readonly struct RangeSource : IVeloSource<int, RangeEnumerator>
     private readonly int _start;
     private readonly int _count;
 
+    internal int Start => _start;
+    internal int ItemCount => _count;
+
     public SequenceInfo Info => new(_count, _count, true, _count == 0, true);
 
     internal RangeSource(int start, int count)
