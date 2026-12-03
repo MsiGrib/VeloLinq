@@ -28,7 +28,7 @@ internal static partial class VeloParallelTerminals
                 ? ParallelExecutionEngine.GetWorkerCount(total, options)
                 : 1;
 
-            T[] results = new T[workers];
+            var results = new T[workers];
             bool[] hasAny = new bool[workers];
 
             ParallelExecutionEngine.Run(workers, options.CancellationToken,
@@ -61,7 +61,7 @@ internal static partial class VeloParallelTerminals
 
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options) || options.IsOrdered)
         {
-            T[] box = new T[1];
+            var box = new T[1];
             bool[] has = new bool[1];
 
             if (options.IsOrdered && ParallelExecutionEngine.ShouldRunParallel(-1, options))
@@ -92,7 +92,7 @@ internal static partial class VeloParallelTerminals
         }
 
         int pWorkers = ParallelExecutionEngine.GetWorkerCount(-1, options);
-        T[] pResults = new T[pWorkers];
+        var pResults = new T[pWorkers];
         bool[] pHasAny = new bool[pWorkers];
         object? session = source.CreatePartitionSession(pWorkers, ordered: false);
         try
@@ -209,7 +209,7 @@ internal static partial class VeloParallelTerminals
                 ? ParallelExecutionEngine.GetWorkerCount(total, options)
                 : 1;
 
-            TAccumulate[] results = new TAccumulate[workers];
+            var results = new TAccumulate[workers];
             bool[] hasAny = new bool[workers];
 
             ParallelExecutionEngine.Run(workers, options.CancellationToken,
@@ -221,7 +221,7 @@ internal static partial class VeloParallelTerminals
 
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options))
         {
-            TAccumulate[] results = new TAccumulate[1];
+            var results = new TAccumulate[1];
             bool[] hasAny = new bool[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
                 new SeedAggregateSequentialAction<T, TAccumulate, TSource, TEnumerator>(
@@ -230,7 +230,7 @@ internal static partial class VeloParallelTerminals
         }
 
         int pWorkers = ParallelExecutionEngine.GetWorkerCount(-1, options);
-        TAccumulate[] pResults = new TAccumulate[pWorkers];
+        var pResults = new TAccumulate[pWorkers];
         bool[] pHasAny = new bool[pWorkers];
         object? session = source.CreatePartitionSession(pWorkers, ordered: false);
         try
@@ -277,7 +277,7 @@ internal static partial class VeloParallelTerminals
                 ? ParallelExecutionEngine.GetWorkerCount(total, options)
                 : 1;
 
-            TAccumulate[] results = new TAccumulate[workers];
+            var results = new TAccumulate[workers];
             bool[] hasAny = new bool[workers];
 
             ParallelExecutionEngine.Run(workers, options.CancellationToken,
@@ -289,7 +289,7 @@ internal static partial class VeloParallelTerminals
 
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options))
         {
-            TAccumulate[] results = new TAccumulate[1];
+            var results = new TAccumulate[1];
             bool[] hasAny = new bool[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
                 new FactoryAggregateSequentialAction<T, TAccumulate, TSource, TEnumerator>(
@@ -298,7 +298,7 @@ internal static partial class VeloParallelTerminals
         }
 
         int pWorkers = ParallelExecutionEngine.GetWorkerCount(-1, options);
-        TAccumulate[] pResults = new TAccumulate[pWorkers];
+        var pResults = new TAccumulate[pWorkers];
         bool[] pHasAny = new bool[pWorkers];
         object? session = source.CreatePartitionSession(pWorkers, ordered: false);
         try

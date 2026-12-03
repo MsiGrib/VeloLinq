@@ -168,7 +168,7 @@ internal static partial class VeloParallelTerminals
 
             if (!ParallelExecutionEngine.ShouldRunParallel(total, options))
             {
-                (TAcc, long)[] single = new (TAcc, long)[1];
+                var single = new (TAcc, long)[1];
                 ParallelExecutionEngine.Run(1, options.CancellationToken,
                     new NullableSequentialAction<TNullable, TAcc, TSource, TEnumerator, TOps>(
                         source, single, options.CancellationToken));
@@ -187,7 +187,7 @@ internal static partial class VeloParallelTerminals
 
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options))
         {
-            (TAcc, long)[] single = new (TAcc, long)[1];
+            var single = new (TAcc, long)[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
                 new NullableSequentialAction<TNullable, TAcc, TSource, TEnumerator, TOps>(
                     source, single, options.CancellationToken));
@@ -224,7 +224,8 @@ internal static partial class VeloParallelTerminals
             for (int i = 0; i < partials.Length; i++)
             {
                 sum = TOps.Combine(sum, partials[i].Sum);
-                checked { count += partials[i].Count; }
+                checked
+                { count += partials[i].Count; }
             }
 
             return (sum, count);
@@ -259,7 +260,8 @@ internal static partial class VeloParallelTerminals
                     if (current.HasValue)
                     {
                         sum = TOps.Add(sum, current.Value);
-                        checked { count++; }
+                        checked
+                        { count++; }
                     }
                 }
             }
@@ -307,7 +309,8 @@ internal static partial class VeloParallelTerminals
                         if (current.HasValue)
                         {
                             sum = TOps.Add(sum, current.Value);
-                            checked { count++; }
+                            checked
+                            { count++; }
                         }
                     }
                 }
@@ -345,7 +348,8 @@ internal static partial class VeloParallelTerminals
                     if (current.HasValue)
                     {
                         sum = TOps.Add(sum, current.Value);
-                        checked { count++; }
+                        checked
+                        { count++; }
                     }
                 }
             }

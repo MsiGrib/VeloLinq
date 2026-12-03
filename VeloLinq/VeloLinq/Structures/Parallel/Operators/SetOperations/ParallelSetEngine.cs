@@ -65,8 +65,10 @@ internal static class ParallelSetEngine
         HashSet<T> excludeSet = BuildHashSet<T, TSecondSource, TSecondEnumerator>(second, cmp, options);
 
         if (!ParallelExecutionEngine.ShouldRunParallel(first.CanSlice ? first.SliceCount : -1, options))
+        {
             return FilterAndDistinctSequential<T, TFirstSource, TFirstEnumerator>(
                 first, excludeSet, keepMatching: false, cmp, options.CancellationToken);
+        }
 
         return FilterAndDistinctParallel<T, TFirstSource, TFirstEnumerator>(
             first, excludeSet, keepMatching: false, cmp, options);
@@ -96,8 +98,10 @@ internal static class ParallelSetEngine
             return [];
 
         if (!ParallelExecutionEngine.ShouldRunParallel(first.CanSlice ? first.SliceCount : -1, options))
+        {
             return FilterAndDistinctSequential<T, TFirstSource, TFirstEnumerator>(
                 first, includeSet, keepMatching: true, cmp, options.CancellationToken);
+        }
 
         return FilterAndDistinctParallel<T, TFirstSource, TFirstEnumerator>(
             first, includeSet, keepMatching: true, cmp, options);
@@ -138,7 +142,7 @@ internal static class ParallelSetEngine
         where TSource : struct, IVeloParallelSource<T, TEnumerator>
         where TEnumerator : struct, IVeloEnumerator<T>
     {
-        HashSet<T> set = new(comparer);
+        HashSet<T> set = [with(comparer)];
         PooledBuffer<T> output = new(Math.Max(16, source.Info.ExactCount ?? source.Info.UpperBound ?? 16));
         TEnumerator enumerator = source.GetEnumerator();
         try
@@ -178,7 +182,7 @@ internal static class ParallelSetEngine
         where TSource : struct, IVeloParallelSource<T, TEnumerator>
         where TEnumerator : struct, IVeloEnumerator<T>
     {
-        HashSet<T> seen = new(comparer);
+        HashSet<T> seen = [with(comparer)];
         PooledBuffer<T> output = new(16);
         TEnumerator enumerator = source.GetEnumerator();
         try
@@ -217,8 +221,8 @@ internal static class ParallelSetEngine
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         int workers = ParallelExecutionEngine.GetWorkerCount(source.CanSlice ? source.SliceCount : -1, options);
-        PooledBuffer<T>[] partitionedBuckets = new PooledBuffer<T>[workers * workers];
-        PooledBuffer<T>[] resultBuckets = new PooledBuffer<T>[workers];
+        var partitionedBuckets = new PooledBuffer<T>[workers * workers];
+        var resultBuckets = new PooledBuffer<T>[workers];
 
         object? session = source.CanSlice ? null : source.CreatePartitionSession(workers, ordered: false);
         try
@@ -268,8 +272,8 @@ internal static class ParallelSetEngine
         }
 
         int workers = ParallelExecutionEngine.GetWorkerCount(source.CanSlice ? source.SliceCount : -1, options);
-        PooledBuffer<T>[] partitionedBuckets = new PooledBuffer<T>[workers * workers];
-        PooledBuffer<T>[] resultBuckets = new PooledBuffer<T>[workers];
+        var partitionedBuckets = new PooledBuffer<T>[workers * workers];
+        var resultBuckets = new PooledBuffer<T>[workers];
 
         object? session = source.CanSlice ? null : source.CreatePartitionSession(workers, ordered: false);
         try
@@ -345,7 +349,7 @@ internal static class ParallelSetEngine
 
                     Array.Sort(combined, 0, total, IndexedItemComparer<T>.Instance);
 
-                    T[] result = new T[total];
+                    var result = new T[total];
                     for (int i = 0; i < total; i++)
                         result[i] = combined[i].Item;
 
@@ -441,7 +445,7 @@ internal static class ParallelSetEngine
     {
         public void Execute(int workerId)
         {
-            HashSet<T> seen = new(comparer);
+            HashSet<T> seen = [with(comparer)];
             PooledBuffer<T> outBuf = new(16);
             try
             {
@@ -509,8 +513,8 @@ internal static class ParallelSetEngine
     {
         public void Execute(int workerId)
         {
-            Dictionary<Structures.Abstractions.KeyWrapper<T>, int> firstIndices = new(
-                new Structures.Abstractions.KeyWrapperComparer<T>(comparer));
+            Dictionary<Structures.Abstractions.KeyWrapper<T>, int> firstIndices = [with(
+                new Structures.Abstractions.KeyWrapperComparer<T>(comparer))];
             bool hasNull = false;
             int nullIndex = int.MaxValue;
             T nullItem = default!;

@@ -566,7 +566,7 @@ internal static partial class VeloParallelTerminals
             {
                 int chunkCount = Math.Min(total, workers * 4);
                 SharedBestInt bestChunk = new(chunkCount);
-                T[] chunkMatches = new T[chunkCount];
+                var chunkMatches = new T[chunkCount];
                 bool[] chunkFound = new bool[chunkCount];
 
                 ParallelExecutionEngine.Run(Math.Min(workers, chunkCount), options.CancellationToken,
@@ -586,7 +586,7 @@ internal static partial class VeloParallelTerminals
             else
             {
                 SharedBoolFlag found = new();
-                T[] workerMatches = new T[workers];
+                var workerMatches = new T[workers];
                 bool[] workerFound = new bool[workers];
                 int chunkSize = Math.Max(64, total / (workers * 8));
 
@@ -629,7 +629,7 @@ internal static partial class VeloParallelTerminals
 
         int pWorkers = ParallelExecutionEngine.GetWorkerCount(-1, options);
         SharedBoolFlag pFound = new();
-        T[] pMatches = new T[pWorkers];
+        var pMatches = new T[pWorkers];
         bool[] pHasMatch = new bool[pWorkers];
         object? session = source.CreatePartitionSession(pWorkers, ordered: false);
         try
@@ -666,7 +666,7 @@ internal static partial class VeloParallelTerminals
         where TEnumerator : struct, IVeloEnumerator<T>
         where TPredicate : struct, IPredicate<T>
     {
-        T[] box = new T[1];
+        var box = new T[1];
         bool[] has = new bool[1];
         ParallelExecutionEngine.Run(1, ct,
             new FirstSequentialAction<T, TSource, TEnumerator, TPredicate>(source, predicate, box, has, ct));
@@ -709,7 +709,7 @@ internal static partial class VeloParallelTerminals
             int workers = ParallelExecutionEngine.GetWorkerCount(total, options);
             int chunkCount = Math.Min(total, workers * 4);
             SharedBestInt bestChunk = new(-1);
-            T[] chunkMatches = new T[chunkCount];
+            var chunkMatches = new T[chunkCount];
             bool[] chunkFound = new bool[chunkCount];
 
             ParallelExecutionEngine.Run(Math.Min(workers, chunkCount), options.CancellationToken,
@@ -755,7 +755,7 @@ internal static partial class VeloParallelTerminals
         where TEnumerator : struct, IVeloEnumerator<T>
         where TPredicate : struct, IPredicate<T>
     {
-        T[] box = new T[1];
+        var box = new T[1];
         bool[] has = new bool[1];
         ParallelExecutionEngine.Run(1, ct,
             new LastSequentialAction<T, TSource, TEnumerator, TPredicate>(source, predicate, box, has, ct));
@@ -794,7 +794,7 @@ internal static partial class VeloParallelTerminals
                 : 1;
 
             int[] matchCount = new int[1];
-            T[] workerResult = new T[workers];
+            var workerResult = new T[workers];
             int[] workerMatches = new int[workers];
             int chunkSize = Math.Max(64, total / (workers * 8));
 
@@ -820,7 +820,7 @@ internal static partial class VeloParallelTerminals
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options))
         {
             int[] matchCount = new int[1];
-            T[] box = new T[1];
+            var box = new T[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
                 new SingleSequentialAction<T, TSource, TEnumerator, TPredicate>(
                     source, predicate, matchCount, box, options.CancellationToken));
@@ -830,7 +830,7 @@ internal static partial class VeloParallelTerminals
 
         int pWorkers = ParallelExecutionEngine.GetWorkerCount(-1, options);
         int[] pMatchCount = new int[1];
-        T[] pWorkerResult = new T[pWorkers];
+        var pWorkerResult = new T[pWorkers];
         int[] pWorkerMatches = new int[pWorkers];
         object? session = source.CreatePartitionSession(pWorkers, ordered: false);
         try
@@ -915,7 +915,7 @@ internal static partial class VeloParallelTerminals
             return false;
         }
 
-        T[] box = new T[1];
+        var box = new T[1];
         bool[] found = new bool[1];
         ParallelExecutionEngine.Run(1, options.CancellationToken,
             new ElementAtSequentialAction<T, TSource, TEnumerator>(

@@ -61,7 +61,7 @@ public sealed class NumericAndNullableNumericTests
         Assert.Equal(500_500 * 3, ints.AsVeloParallel().Sum(ifaceSel));
 
         // Checked overflow
-        var aggEx = Assert.Throws<AggregateException>(() => new[] { int.MaxValue, 1 }.AsVeloParallel().Sum());
+        AggregateException aggEx = Assert.Throws<AggregateException>(() => new[] { int.MaxValue, 1 }.AsVeloParallel().Sum());
         Assert.IsType<OverflowException>(aggEx.InnerException);
     }
 

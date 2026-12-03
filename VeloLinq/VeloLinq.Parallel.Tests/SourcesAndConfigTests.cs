@@ -1,6 +1,8 @@
 using System.Collections;
 using System.Collections.Concurrent;
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Parallel.Abstractions;
+using VeloLinq.Structures.Parallel.Sources;
 
 namespace VeloLinq.Parallel.Tests;
 
@@ -184,7 +186,7 @@ public sealed class SourcesAndConfigTests
         cts.Cancel();
 
         int[] data = Enumerable.Range(1, 512).ToArray();
-        var query = data.AsVeloParallel().WithCancellation(cts.Token);
+        VeloParallelSequence<int, ParallelArraySource<int>, ParallelArrayEnumerator<int>> query = data.AsVeloParallel().WithCancellation(cts.Token);
 
         Assert.Throws<OperationCanceledException>(() =>
         {

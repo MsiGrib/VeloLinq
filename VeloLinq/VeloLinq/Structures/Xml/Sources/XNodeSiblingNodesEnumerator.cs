@@ -22,7 +22,7 @@ public struct XNodeSiblingNodesEnumerator : IVeloEnumerator<XNode>
         if (beforeSelf)
         {
             XContainer? parent = (XContainer?)anchor.Parent ?? anchor.Document;
-            _next = parent is null ? null : parent.FirstNode;
+            _next = parent?.FirstNode;
         }
         else
         {

@@ -96,7 +96,7 @@ public readonly struct ParallelJoinSource<TOuter, TInner, TKey, TResult, TOuterS
     /// <inheritdoc />
     public ParallelArrayEnumerator<TResult> GetPartitionEnumerator(int workerId, object? session)
     {
-        MaterializedSliceSession<TResult> slice = (MaterializedSliceSession<TResult>)session!;
+        var slice = (MaterializedSliceSession<TResult>)session!;
         slice.GetSliceRange(workerId, out int start, out int count);
         return new(slice.Items, start, start + count);
     }

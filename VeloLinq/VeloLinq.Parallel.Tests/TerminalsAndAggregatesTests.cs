@@ -14,7 +14,7 @@ public sealed class TerminalsAndAggregatesTests
 
         data.AsVeloParallel()
             .WithExecutionMode(ParallelExecutionMode.ForceParallelism)
-            .ForAll(x => bag.Add(x));
+            .ForAll(bag.Add);
         Assert.Equal(2000, bag.Count);
         Assert.Equal(data, bag.OrderBy(static x => x).ToArray());
 
@@ -142,7 +142,7 @@ public sealed class TerminalsAndAggregatesTests
                 .WithExecutionMode(ParallelExecutionMode.ForceParallelism)
                 .Aggregate(static () => 0L, static (acc, x) => acc + x, static (a, b) => a + b, static acc => acc + 100));
 
-        List<int> list = data.AsVeloParallel().AsOrdered().ToList();
+        var list = data.AsVeloParallel().AsOrdered().ToList();
         Assert.Equal(data, list);
     }
 }

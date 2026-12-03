@@ -95,18 +95,18 @@ public sealed class SetAndOrderingTests
     public void OrderBy_OrderByDescending_ThenBy_ThenByDescending_AllEightOverloads_AreStableAndMatchLinq()
     {
         var rng = new Random(42);
-        var items = Enumerable.Range(0, 4000)
+        (int Id, int Group, string Key, int Score)[] items = Enumerable.Range(0, 4000)
             .Select(i => (Id: i, Group: rng.Next(0, 20), Key: $"k{rng.Next(0, 15)}", Score: rng.Next(0, 100)))
             .ToArray();
 
-        var expected = items
+        (int Id, int Group, string Key, int Score)[] expected = items
             .OrderBy(static x => x.Group)
             .ThenByDescending(static x => x.Key, StringComparer.Ordinal)
             .ThenBy(static x => x.Score)
             .ThenByDescending(static x => x.Id)
             .ToArray();
 
-        var actual = items.AsVeloParallel()
+        (int Id, int Group, string Key, int Score)[] actual = items.AsVeloParallel()
             .WithExecutionMode(ParallelExecutionMode.ForceParallelism)
             .OrderBy(static x => x.Group)
             .ThenByDescending(static x => x.Key, StringComparer.Ordinal)
@@ -116,19 +116,19 @@ public sealed class SetAndOrderingTests
 
         Assert.Equal(expected, actual);
 
-        var expected2 = items
+        (int Id, int Group, string Key, int Score)[] expected2 = items
             .OrderByDescending(static x => x.Key, StringComparer.OrdinalIgnoreCase)
             .ThenBy(static x => x.Score, Comparer<int>.Default)
             .ToArray();
 
-        var actual2 = items.AsVeloParallel()
+        (int Id, int Group, string Key, int Score)[] actual2 = items.AsVeloParallel()
             .OrderByDescending(static x => x.Key, StringComparer.OrdinalIgnoreCase)
             .ThenBy(static x => x.Score, Comparer<int>.Default)
             .ToArray();
 
         Assert.Equal(expected2, actual2);
 
-        var actualDesc = items.AsVeloParallel()
+        (int Id, int Group, string Key, int Score)[] actualDesc = items.AsVeloParallel()
             .OrderBy(static x => x.Group, Comparer<int>.Default)
             .ThenByDescending(static x => x.Score)
             .ToArray();
@@ -137,7 +137,7 @@ public sealed class SetAndOrderingTests
             items.OrderBy(static x => x.Group, Comparer<int>.Default).ThenByDescending(static x => x.Score).ToArray(),
             actualDesc);
 
-        var actualOrderDesc = items.AsVeloParallel().OrderByDescending(static x => x.Score).ToArray();
+        (int Id, int Group, string Key, int Score)[] actualOrderDesc = items.AsVeloParallel().OrderByDescending(static x => x.Score).ToArray();
         Assert.Equal(items.OrderByDescending(static x => x.Score).ToArray(), actualOrderDesc);
     }
 }

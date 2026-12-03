@@ -79,7 +79,7 @@ public readonly struct ParallelDefaultIfEmptySource<T, TSource, TEnumerator>
     /// <inheritdoc />
     public ParallelDefaultIfEmptyEnumerator<T, TEnumerator> GetPartitionEnumerator(int workerId, object? session)
     {
-        MaterializedSliceSession<T> slice = (MaterializedSliceSession<T>)session!;
+        var slice = (MaterializedSliceSession<T>)session!;
         slice.GetSliceRange(workerId, out int start, out int count);
         return new(slice.Items, start, start + count);
     }

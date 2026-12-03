@@ -28,7 +28,7 @@ internal static class ParallelExecutionEngine
             return false;
 
         if (options.ExecutionMode == ParallelExecutionMode.ForceParallelism)
-            return itemCount > 1 || itemCount < 0;
+            return itemCount is > 1 or < 0;
 
         if (itemCount < 0)
             return true;

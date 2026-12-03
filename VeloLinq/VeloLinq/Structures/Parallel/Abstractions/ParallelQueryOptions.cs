@@ -84,9 +84,11 @@ public readonly struct ParallelQueryOptions
         if (HasDegreeOfParallelism)
             throw new InvalidOperationException("The WithDegreeOfParallelism operator may be used at most once in a query.");
 
-        if (degreeOfParallelism < 1 || degreeOfParallelism > 512)
+        if (degreeOfParallelism is < 1 or > 512)
+        {
             throw new ArgumentOutOfRangeException(nameof(degreeOfParallelism), degreeOfParallelism,
                 "degreeOfParallelism must be between 1 and 512.");
+        }
 
         return new(CancellationToken, degreeOfParallelism, ExecutionMode, MergeOptions,
             _flags | OptionFlags.HasDegreeOfParallelism);

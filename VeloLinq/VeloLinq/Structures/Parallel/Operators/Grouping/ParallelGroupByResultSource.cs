@@ -88,7 +88,7 @@ public readonly struct ParallelGroupByResultSource<T, TKey, TElement, TResult, T
     /// <inheritdoc />
     public ParallelArrayEnumerator<TResult> GetPartitionEnumerator(int workerId, object? session)
     {
-        MaterializedSliceSession<TResult> slice = (MaterializedSliceSession<TResult>)session!;
+        var slice = (MaterializedSliceSession<TResult>)session!;
         slice.GetSliceRange(workerId, out int start, out int count);
         return new(slice.Items, start, start + count);
     }

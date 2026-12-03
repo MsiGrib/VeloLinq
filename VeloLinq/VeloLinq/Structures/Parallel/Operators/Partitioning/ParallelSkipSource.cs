@@ -80,7 +80,7 @@ public readonly struct ParallelSkipSource<T, TSource, TEnumerator>
     /// <inheritdoc />
     public ParallelSkipEnumerator<T, TEnumerator> GetPartitionEnumerator(int workerId, object? session)
     {
-        MaterializedSliceSession<T> slice = (MaterializedSliceSession<T>)session!;
+        var slice = (MaterializedSliceSession<T>)session!;
         int totalSkipped = Math.Min(slice.Items.Length, EffectiveSkip);
         slice.GetSliceRange(workerId, out int start, out int count);
         return new(slice.Items, totalSkipped + start, totalSkipped + start + count);

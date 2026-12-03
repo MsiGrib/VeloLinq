@@ -46,7 +46,7 @@ internal static class ParallelSortEngine
                 ParallelMergeSort(indices, scratch, count, workerCount, indexComparer, options.CancellationToken);
             }
 
-            T[] result = new T[count];
+            var result = new T[count];
             if (workerCount > 1 && count >= 4096)
             {
                 ParallelExecutionEngine.Run(workerCount, options.CancellationToken,

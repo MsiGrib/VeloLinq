@@ -71,7 +71,7 @@ public readonly struct ParallelZipSource<TFirst, TSecond, TResult, TFirstSource,
     /// <inheritdoc />
     public ParallelZipEnumerator<TFirst, TSecond, TResult, TFirstEnumerator, TSecondEnumerator> GetPartitionEnumerator(int workerId, object? session)
     {
-        ZipSliceSession<TFirst, TSecond> zip = (ZipSliceSession<TFirst, TSecond>)session!;
+        var zip = (ZipSliceSession<TFirst, TSecond>)session!;
         zip.GetSliceRange(workerId, out int start, out int count);
         return new(zip.First, zip.Second, start, start + count, _resultSelector);
     }

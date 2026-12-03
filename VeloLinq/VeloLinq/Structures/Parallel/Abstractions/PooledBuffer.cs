@@ -59,7 +59,7 @@ internal struct PooledBuffer<T> : IDisposable
         if (_count == 0)
             return [];
 
-        T[] result = new T[_count];
+        var result = new T[_count];
         Array.Copy(_buffer!, 0, result, 0, _count);
         return result;
     }

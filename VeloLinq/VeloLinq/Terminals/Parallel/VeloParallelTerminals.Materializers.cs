@@ -16,7 +16,7 @@ internal static partial class VeloParallelTerminals
         where TEnumerator : struct, IVeloEnumerator<T>
     {
         T[] array = ParallelSourceHelpers.ToArray<T, TSource, TEnumerator>(source, options);
-        List<T> list = new(array.Length);
+        List<T> list = [with(array.Length)];
         if (array.Length > 0)
             list.AddRange(array);
         return list;
@@ -37,7 +37,7 @@ internal static partial class VeloParallelTerminals
         options.CancellationToken.ThrowIfCancellationRequested();
 
         if (source.Info.IsKnownEmpty || source.Info.ExactCount == 0)
-            return new Dictionary<TKey, TElement>(comparer);
+            return [with(comparer)];
 
         if (source.CanSlice && ParallelExecutionEngine.ShouldRunParallel(source.SliceCount, options))
         {

@@ -67,7 +67,7 @@ public readonly struct ParallelSkipWhileSource<T, TSource, TEnumerator, TPredica
     /// <inheritdoc />
     public ParallelSkipWhileEnumerator<T, TEnumerator, TPredicate> GetPartitionEnumerator(int workerId, object? session)
     {
-        SkipSliceSession<T> slice = (SkipSliceSession<T>)session!;
+        var slice = (SkipSliceSession<T>)session!;
         slice.GetSliceRange(workerId, out int start, out int count);
         return new(slice.Items, slice.Offset + start, slice.Offset + start + count);
     }

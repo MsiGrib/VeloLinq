@@ -73,7 +73,7 @@ public readonly struct ParallelSelectManySource<T, TCollection, TResult, TSource
     {
         if (_source.CanSlice)
         {
-            MaterializedSliceSession<T> slice = (MaterializedSliceSession<T>)session!;
+            var slice = (MaterializedSliceSession<T>)session!;
             slice.GetSliceRange(workerId, out int start, out int count);
             return new(_source.GetSliceEnumerator(start, count), _collectionSelector, _resultSelector);
         }

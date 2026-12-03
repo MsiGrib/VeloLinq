@@ -55,7 +55,7 @@ public readonly struct ParallelIndexedSelectSource<T, TResult, TSource, TEnumera
     /// <inheritdoc />
     public ParallelIndexedSelectEnumerator<T, TResult, TEnumerator> GetPartitionEnumerator(int workerId, object? session)
     {
-        MaterializedSliceSession<T> sliceSession = (MaterializedSliceSession<T>)session!;
+        var sliceSession = (MaterializedSliceSession<T>)session!;
         sliceSession.GetSliceRange(workerId, out int start, out int count);
         return new(sliceSession.Items, start, start + count, _selector);
     }

@@ -104,7 +104,7 @@ public readonly struct ParallelPartitionerSource<T> : IVeloParallelSource<T, Par
 
                 Array.Sort(flat, 0, total, OrderKeyComparer.Instance);
 
-                T[] result = new T[total];
+                var result = new T[total];
                 for (int i = 0; i < total; i++)
                     result[i] = flat[i].Value;
 

@@ -1,6 +1,8 @@
 using BenchmarkDotNet.Attributes;
 using VeloLinq.Benchmark.Shared;
 using VeloLinq.Extensions;
+using VeloLinq.Structures.Parallel.Abstractions;
+using VeloLinq.Structures.Parallel.Sources;
 
 namespace VeloLinq.Benchmark.Benchmarks.Parallel;
 
@@ -47,14 +49,14 @@ public class ParallelAggregateMinMaxBenchmarks
     [Benchmark]
     public long SystemPlinqMinMax()
     {
-        var query = _data.AsParallel();
+        ParallelQuery<int> query = _data.AsParallel();
         return (long)query.Min() + query.Max();
     }
 
     [Benchmark]
     public long VeloPlinqMinMax()
     {
-        var query = _data.AsVeloParallel();
+        VeloParallelSequence<int, ParallelArraySource<int>, ParallelArrayEnumerator<int>> query = _data.AsVeloParallel();
         return (long)query.Min() + query.Max();
     }
 }

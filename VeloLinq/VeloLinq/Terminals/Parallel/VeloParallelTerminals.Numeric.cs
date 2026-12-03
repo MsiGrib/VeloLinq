@@ -31,14 +31,14 @@ internal static partial class VeloParallelTerminals
 
             if (!ParallelExecutionEngine.ShouldRunParallel(total, options))
             {
-                T[] single = new T[1];
+                var single = new T[1];
                 ParallelExecutionEngine.Run(1, options.CancellationToken,
                     new SumSequentialAction<T, TSource, TEnumerator>(source, single, options.CancellationToken));
                 return single[0];
             }
 
             int workers = ParallelExecutionEngine.GetWorkerCount(total, options);
-            T[] sums = new T[workers];
+            var sums = new T[workers];
             int chunkSize = Math.Max(64, total / (workers * 8));
             ParallelExecutionEngine.Run(workers, options.CancellationToken,
                 new SumSliceAction<T, TSource, TEnumerator>(source, sums, total, chunkSize, options.CancellationToken));
@@ -48,14 +48,14 @@ internal static partial class VeloParallelTerminals
 
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options))
         {
-            T[] single = new T[1];
+            var single = new T[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
                 new SumSequentialAction<T, TSource, TEnumerator>(source, single, options.CancellationToken));
             return single[0];
         }
 
         int pWorkers = ParallelExecutionEngine.GetWorkerCount(-1, options);
-        T[] pSums = new T[pWorkers];
+        var pSums = new T[pWorkers];
         object? session = source.CreatePartitionSession(pWorkers, ordered: false);
         try
         {
@@ -78,7 +78,11 @@ internal static partial class VeloParallelTerminals
         {
             T total = T.Zero;
             for (int i = 0; i < sums.Length; i++)
-                checked { total += sums[i]; }
+            {
+                checked
+                { total += sums[i]; }
+            }
+
             return total;
         }
         catch (OverflowException ex)
@@ -221,7 +225,7 @@ internal static partial class VeloParallelTerminals
 
         if (!maximum && source.Info.IsSortedAscending && source.CanSlice)
         {
-            T[] box = new T[1];
+            var box = new T[1];
             bool[] hasAny = new bool[1];
             bool[] hasVal = new bool[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
@@ -250,7 +254,7 @@ internal static partial class VeloParallelTerminals
                 return MinMaxSequential<T, TSource, TEnumerator>(source, maximum, options.CancellationToken);
 
             int workers = ParallelExecutionEngine.GetWorkerCount(total, options);
-            T[] extrema = new T[workers];
+            var extrema = new T[workers];
             bool[] hasAny = new bool[workers];
             bool[] hasValue = new bool[workers];
             int chunkSize = Math.Max(64, total / (workers * 8));
@@ -266,7 +270,7 @@ internal static partial class VeloParallelTerminals
             return MinMaxSequential<T, TSource, TEnumerator>(source, maximum, options.CancellationToken);
 
         int pWorkers = ParallelExecutionEngine.GetWorkerCount(-1, options);
-        T[] pExtrema = new T[pWorkers];
+        var pExtrema = new T[pWorkers];
         bool[] pHasAny = new bool[pWorkers];
         bool[] pHasValue = new bool[pWorkers];
         object? session = source.CreatePartitionSession(pWorkers, ordered: false);
@@ -289,7 +293,7 @@ internal static partial class VeloParallelTerminals
         where TSource : struct, IVeloParallelSource<T, TEnumerator>
         where TEnumerator : struct, IVeloEnumerator<T>
     {
-        T[] extrema = new T[1];
+        var extrema = new T[1];
         bool[] hasAny = new bool[1];
         bool[] hasValue = new bool[1];
         ParallelExecutionEngine.Run(1, ct,
@@ -407,7 +411,7 @@ internal static partial class VeloParallelTerminals
 
             if (!ParallelExecutionEngine.ShouldRunParallel(total, options))
             {
-                (long, long)[] single = new (long, long)[1];
+                var single = new (long, long)[1];
                 ParallelExecutionEngine.Run(1, options.CancellationToken,
                     new LongSumCountSequentialAction<T, TSource, TEnumerator, TConverter>(source, single, options.CancellationToken));
                 return single[0];
@@ -425,7 +429,7 @@ internal static partial class VeloParallelTerminals
 
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options))
         {
-            (long, long)[] single = new (long, long)[1];
+            var single = new (long, long)[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
                 new LongSumCountSequentialAction<T, TSource, TEnumerator, TConverter>(source, single, options.CancellationToken));
             return single[0];
@@ -491,7 +495,7 @@ internal static partial class VeloParallelTerminals
 
             if (!ParallelExecutionEngine.ShouldRunParallel(total, options))
             {
-                (double, long)[] single = new (double, long)[1];
+                var single = new (double, long)[1];
                 ParallelExecutionEngine.Run(1, options.CancellationToken,
                     new DoubleSumCountSequentialAction<T, TSource, TEnumerator, TConverter>(source, single, options.CancellationToken));
                 return single[0];
@@ -517,7 +521,7 @@ internal static partial class VeloParallelTerminals
 
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options))
         {
-            (double, long)[] single = new (double, long)[1];
+            var single = new (double, long)[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
                 new DoubleSumCountSequentialAction<T, TSource, TEnumerator, TConverter>(source, single, options.CancellationToken));
             return single[0];
@@ -567,7 +571,7 @@ internal static partial class VeloParallelTerminals
 
             if (!ParallelExecutionEngine.ShouldRunParallel(total, options))
             {
-                (decimal, long)[] single = new (decimal, long)[1];
+                var single = new (decimal, long)[1];
                 ParallelExecutionEngine.Run(1, options.CancellationToken,
                     new DecimalSumCountSequentialAction<TSource, TEnumerator>(source, single, options.CancellationToken));
                 return single[0];
@@ -584,7 +588,7 @@ internal static partial class VeloParallelTerminals
 
         if (!ParallelExecutionEngine.ShouldRunParallel(-1, options))
         {
-            (decimal, long)[] single = new (decimal, long)[1];
+            var single = new (decimal, long)[1];
             ParallelExecutionEngine.Run(1, options.CancellationToken,
                 new DecimalSumCountSequentialAction<TSource, TEnumerator>(source, single, options.CancellationToken));
             return single[0];
@@ -647,7 +651,8 @@ internal static partial class VeloParallelTerminals
                 {
                     if ((i++ & 255) == 0)
                         ct.ThrowIfCancellationRequested();
-                    checked { sum += e.Current; }
+                    checked
+                    { sum += e.Current; }
                 }
             }
             finally
@@ -687,7 +692,8 @@ internal static partial class VeloParallelTerminals
                     {
                         if ((i++ & 255) == 0)
                             ct.ThrowIfCancellationRequested();
-                        checked { localSum += e.Current; }
+                        checked
+                        { localSum += e.Current; }
                     }
                 }
                 finally
@@ -717,7 +723,8 @@ internal static partial class VeloParallelTerminals
                 {
                     if ((i++ & 255) == 0)
                         ct.ThrowIfCancellationRequested();
-                    checked { localSum += e.Current; }
+                    checked
+                    { localSum += e.Current; }
                 }
             }
             finally

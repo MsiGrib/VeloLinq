@@ -76,7 +76,7 @@ internal static class ParallelGroupingAndJoinEngine
         if (groups.Length == 0)
             return [];
 
-        TResult[] results = new TResult[groups.Length];
+        var results = new TResult[groups.Length];
         if (groups.Length >= 64 && ParallelExecutionEngine.ShouldRunParallel(groups.Length, options))
         {
             int workers = ParallelExecutionEngine.GetWorkerCount(groups.Length, options);
@@ -205,7 +205,7 @@ internal static class ParallelGroupingAndJoinEngine
             {
                 int workers = ParallelExecutionEngine.GetWorkerCount(count, options);
                 int chunkCount = Math.Min(count, workers * 4);
-                PooledBuffer<TResult>[] chunkBuffers = new PooledBuffer<TResult>[chunkCount];
+                var chunkBuffers = new PooledBuffer<TResult>[chunkCount];
                 try
                 {
                     ParallelExecutionEngine.Run(Math.Min(workers, chunkCount), options.CancellationToken,
@@ -228,7 +228,7 @@ internal static class ParallelGroupingAndJoinEngine
         else
         {
             int workers = ParallelExecutionEngine.GetWorkerCount(outer.CanSlice ? outer.SliceCount : -1, options);
-            PooledBuffer<TResult>[] workerBuffers = new PooledBuffer<TResult>[workers];
+            var workerBuffers = new PooledBuffer<TResult>[workers];
             object? session = outer.CanSlice ? null : outer.CreatePartitionSession(workers, ordered: false);
             try
             {
@@ -307,7 +307,7 @@ internal static class ParallelGroupingAndJoinEngine
 
         if (outer.CanSlice && outer.Info.ExactCount is int exactCount && exactCount == outer.SliceCount)
         {
-            TResult[] results = new TResult[exactCount];
+            var results = new TResult[exactCount];
             int workers = ParallelExecutionEngine.GetWorkerCount(exactCount, options);
             ParallelExecutionEngine.Run(workers, options.CancellationToken,
                 new ExactSliceGroupJoinAction<TOuter, TInner, TKey, TResult, TOuterSource, TOuterEnumerator>(
@@ -324,7 +324,7 @@ internal static class ParallelGroupingAndJoinEngine
 
             try
             {
-                TResult[] results = new TResult[count];
+                var results = new TResult[count];
                 int workers = ParallelExecutionEngine.GetWorkerCount(count, options);
                 ParallelExecutionEngine.Run(workers, options.CancellationToken,
                     new ArrayGroupJoinAction<TOuter, TInner, TKey, TResult>(
@@ -339,7 +339,7 @@ internal static class ParallelGroupingAndJoinEngine
         else
         {
             int workers = ParallelExecutionEngine.GetWorkerCount(-1, options);
-            PooledBuffer<TResult>[] workerBuffers = new PooledBuffer<TResult>[workers];
+            var workerBuffers = new PooledBuffer<TResult>[workers];
             object? session = outer.CanSlice ? null : outer.CreatePartitionSession(workers, ordered: false);
             try
             {
@@ -417,7 +417,7 @@ internal static class ParallelGroupingAndJoinEngine
         int workers = ParallelExecutionEngine.GetWorkerCount(source.CanSlice ? source.SliceCount : -1, options);
         IEqualityComparer<TKey> cmp = comparer ?? EqualityComparer<TKey>.Default;
         PooledBuffer<(TKey Key, TElement Element)>[] buckets = new PooledBuffer<(TKey, TElement)>[workers * workers];
-        LookupCache<TKey, TElement>[] caches = new LookupCache<TKey, TElement>[workers];
+        var caches = new LookupCache<TKey, TElement>[workers];
 
         object? session = source.CanSlice ? null : source.CreatePartitionSession(workers, ordered: false);
         try

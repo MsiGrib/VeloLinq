@@ -81,7 +81,7 @@ internal static class ParallelSourceHelpers
 
             if (info.ExactCount is int exactCount && exactCount == total)
             {
-                T[] result = new T[exactCount];
+                var result = new T[exactCount];
                 ParallelExecutionEngine.Run(workers, options.CancellationToken,
                     new ExactSliceToArrayAction<T, TSource, TEnumerator>(source, result, total, workers, options.CancellationToken));
                 return result;
@@ -90,7 +90,7 @@ internal static class ParallelSourceHelpers
             if (ordered)
             {
                 int chunkCount = Math.Min(total, workers * 4);
-                PooledBuffer<T>[] chunkBuffers = new PooledBuffer<T>[chunkCount];
+                var chunkBuffers = new PooledBuffer<T>[chunkCount];
                 try
                 {
                     ParallelExecutionEngine.Run(Math.Min(workers, chunkCount), options.CancellationToken,
@@ -106,7 +106,7 @@ internal static class ParallelSourceHelpers
             }
             else
             {
-                PooledBuffer<T>[] workerBuffers = new PooledBuffer<T>[workers];
+                var workerBuffers = new PooledBuffer<T>[workers];
                 int chunkSize = Math.Max(64, total / (workers * 8));
                 try
                 {
@@ -134,7 +134,7 @@ internal static class ParallelSourceHelpers
             {
                 if (session is IChunkedOrderedSession orderedSession)
                 {
-                    List<(long ChunkId, T[] RentedBuffer, int Count)>[] workerLists =
+                    var workerLists =
                         new List<(long ChunkId, T[] RentedBuffer, int Count)>[nonSliceWorkers];
                     try
                     {
@@ -154,7 +154,7 @@ internal static class ParallelSourceHelpers
             }
             else
             {
-                PooledBuffer<T>[] workerBuffers = new PooledBuffer<T>[nonSliceWorkers];
+                var workerBuffers = new PooledBuffer<T>[nonSliceWorkers];
                 try
                 {
                     ParallelExecutionEngine.Run(nonSliceWorkers, options.CancellationToken,
@@ -301,7 +301,7 @@ internal static class ParallelSourceHelpers
         if (total == 0)
             return [];
 
-        T[] result = new T[total];
+        var result = new T[total];
         int offset = 0;
         for (int i = 0; i < buffers.Length; i++)
         {
@@ -357,7 +357,7 @@ internal static class ParallelSourceHelpers
 
             Array.Sort(flat, 0, totalChunks, ChunkIdComparer<T>.Instance);
 
-            T[] result = new T[totalItems];
+            var result = new T[totalItems];
             int offset = 0;
             for (int i = 0; i < totalChunks; i++)
             {

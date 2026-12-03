@@ -94,7 +94,7 @@ public sealed class FilteringAndProjectionTests
         Assert.Equal(data.SelectMany(static (x, idx) => new[] { x + idx }).ToArray(), sm2);
 
         // 3. Func<T, IEnumerable<TCollection>>, Func<T, TCollection, TResult>
-        var sm3 = data.AsVeloParallel().AsOrdered()
+        int[] sm3 = data.AsVeloParallel().AsOrdered()
             .WithExecutionMode(ParallelExecutionMode.ForceParallelism)
             .SelectMany(static x => new[] { 1, 2 }, static (outer, inner) => outer * 100 + inner)
             .ToArray();
@@ -103,7 +103,7 @@ public sealed class FilteringAndProjectionTests
             sm3);
 
         // 4. Func<T, int, IEnumerable<TCollection>>, Func<T, TCollection, TResult>
-        var sm4 = data.AsVeloParallel().AsOrdered()
+        int[] sm4 = data.AsVeloParallel().AsOrdered()
             .WithExecutionMode(ParallelExecutionMode.ForceParallelism)
             .Where(static x => x % 2 == 0)
             .SelectMany(static (x, idx) => new[] { idx, idx + 1 }, static (outer, inner) => outer + inner)
