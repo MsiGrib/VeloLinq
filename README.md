@@ -2,7 +2,7 @@
 
 [![NuGet Version](https://img.shields.io/nuget/v/VeloLinq.svg?style=for-the-badge&logo=nuget&color=004880)](https://www.nuget.org/packages/VeloLinq) [![NuGet Downloads](https://img.shields.io/nuget/dt/VeloLinq.svg?style=for-the-badge&logo=nuget&color=22D3EE)](https://www.nuget.org/packages/VeloLinq) [![.NET 11](https://img.shields.io/badge/.NET-11.0-512BD4?style=for-the-badge&logo=dotnet)](https://dotnet.microsoft.com/) [![MIT License](https://img.shields.io/badge/License-MIT-green.svg?style=for-the-badge)](https://github.com/MsiGrib/VeloLinq/blob/main/LICENSE)
 
-**VeloLinq** is a high-performance **LINQ to Objects** and **Parallel LINQ (PLINQ)** library for **.NET 11**, built on **value-type (`struct` / `ref struct`) sequences, struct enumerators, pooled buffers (`ArrayPool<T>`), and structural pipeline metadata (`SequenceInfo`)** to reduce heap allocations and virtual dispatch while preserving familiar `System.Linq` and `System.Linq.Parallel` semantics.
+**VeloLinq** is a high-performance **LINQ to Objects**, **Parallel LINQ (PLINQ)**, and **LINQ to XML (`XmlLinq`)** library for **.NET 11**, built on **value-type (`struct` / `ref struct`) sequences, struct enumerators, pooled buffers (`ArrayPool<T>`), and structural pipeline metadata (`SequenceInfo`)** to reduce heap allocations and virtual dispatch while preserving familiar `System.Linq`, `System.Linq.Parallel`, and `System.Xml.Linq` semantics.
 
 ---
 
@@ -27,6 +27,7 @@ Or via `PackageReference`:
 - **Current**:
   - Full **LINQ to Objects** (`System.Linq.Enumerable` API & overload parity) for `T[]`, `List<T>`, `IEnumerable<T>`, `IEnumerable`, `ReadOnlySpan<T>`, and sequence factories (`Range`, `Repeat`, `Empty`, `Sequence`, `InfiniteSequence`).
   - Full **Parallel LINQ (PLINQ)** (`System.Linq.ParallelEnumerable` API & overload parity) with value-type parallel pipelines via `.AsVeloParallel()`, `VeloParallel` (`Range`, `Repeat`, `Empty`), `Partitioner<T>` / `OrderablePartitioner<T>`, ordering (`AsOrdered`, `OrderBy`, `ThenBy`), query configuration (`WithDegreeOfParallelism`, `WithExecutionMode`, `WithMergeOptions`, `WithCancellation`), and `ForAll`.
+  - Full **LINQ to XML (`XmlLinq`)** (`System.Xml.Linq.Extensions` & `XNode`/`XContainer`/`XElement` axis parity) with zero-allocation tree traversal (`.VeloElements()`, `.VeloDescendants()`, `.VeloAttributes()`, `.VeloAncestors()`, `.VeloNodes()`), sequence axes (`.Elements()`, `.Descendants()`, `.Attributes()`, `.InDocumentOrder()`, `.Remove()`), and `VeloXml`.
 - **Planned**: ...
 
 ---
@@ -339,6 +340,46 @@ int[] sequentialTail = largeNumbers
     .ToArray(); // [10, 20, 30]
 ```
 
+### 10. LINQ to XML (`XmlLinq`)
+
+Traverse `XDocument`, `XElement`, and `XNode` trees using zero-allocation `Velo*` axis entry points and chain all 18 `System.Xml.Linq.Extensions` operators on `VeloSequence`:
+
+```csharp
+using System.Xml.Linq;
+
+XDocument doc = XDocument.Parse(
+    """
+    <catalog>
+      <group name="books">
+        <item id="1" price="15" />
+        <item id="2" price="30" />
+      </group>
+      <group name="games">
+        <item id="3" price="50" />
+      </group>
+    </catalog>
+    """);
+
+// Zero-allocation axis traversal + attribute projection
+int highValueTotal = doc.Root!
+    .VeloElements("group")
+    .Elements("item")
+    .Attributes("price")
+    .Select(static a => int.Parse(a.Value))
+    .Where(static p => p >= 20)
+    .Sum(); // 80
+
+// Ancestor, sibling, and document-order axes
+XElement[] reversedItems = doc.Root!.VeloDescendants("item").Reverse().ToArray();
+XElement[] orderedItems = reversedItems.AsVelo().InDocumentOrder().ToArray();
+XElement[] parents = VeloXml.Ancestors(orderedItems, "group").ToArray();
+
+// Snapshot-safe mutation via Remove()
+doc.Root!.VeloDescendants("item")
+    .Where(static item => (int)item.Attribute("price")! < 20)
+    .Remove();
+```
+
 ---
 
 ## Benchmarks
@@ -346,24 +387,26 @@ int[] sequentialTail = largeNumbers
 ### Running Benchmarks
 
 ```powershell
-# Interactive runner (choose Short/Full profile and benchmarks #0..#33)
+# Interactive runner (choose Short/Full profile, categories like 'par' / 'xml', or benchmarks #0..#43)
 dotnet run -c Release --project VeloLinq/VeloLinq.Benchmark/VeloLinq.Benchmark.csproj
 
-# Short profile across all 34 suites
+# Short profile across all 44 suites (or filter to Parallel / Xml)
 dotnet run -c Release --project VeloLinq/VeloLinq.Benchmark/VeloLinq.Benchmark.csproj -- --short --filter *
+dotnet run -c Release --project VeloLinq/VeloLinq.Benchmark/VeloLinq.Benchmark.csproj -- --short --filter *.Parallel.*
+dotnet run -c Release --project VeloLinq/VeloLinq.Benchmark/VeloLinq.Benchmark.csproj -- --short --filter *.Xml.*
 
-# Full profile across all 34 suites
+# Full profile across all 44 suites
 dotnet run -c Release --project VeloLinq/VeloLinq.Benchmark/VeloLinq.Benchmark.csproj -- --full --filter *
 ```
 
 ### `Short` vs `Full` Profiles
 
-All **34 benchmark classes (`#0..#33`)** and **288 benchmark methods** run in both profiles. Only the input size grid and BenchmarkDotNet job precision differ:
+All **44 benchmark classes (`#0..#43`)** and **319 benchmark methods** run in both profiles. Only the input size grid and BenchmarkDotNet job precision differ:
 
 | Profile | Sizes (`N`) | BenchmarkDotNet Job | Purpose |
 |---|---|---|---|
-| **Short** | `1,000` and `100,000` | `ShortRun` (`LaunchCount=1`, `WarmupCount=3`, `IterationCount=3`) | Fast feedback across all 34 suites during development |
-| **Full** | `10 .. 1,000,000` (15 suites) / `100 .. 100,000` (19 suites) | `DefaultJob` (full warmup & statistical iterations) | High-precision reference measurements |
+| **Short** | `1,000` and `100,000` | `ShortRun` (`LaunchCount=1`, `WarmupCount=3`, `IterationCount=3`) | Fast feedback across all 44 suites during development |
+| **Full** | `10 .. 1,000,000` / `100 .. 100,000` | `DefaultJob` (full warmup & statistical iterations) | High-precision reference measurements |
 
 ---
 
@@ -435,6 +478,14 @@ xychart-beta
 | `Aggregate` (seed factory) | 100,000 | 139.03 us | **105.67 us** | **1.32×** | 7.24 KB / **1.05 KB** |
 | `Join` | 1,000 | 323.06 us | **118.00 us** | **2.74×** | 432.54 KB / **141.47 KB** |
 
+#### LINQ to XML (`Short`, Measured)
+
+| Scenario | N | System.Xml.Linq | VeloLinq XmlLinq | Speedup | Allocated (Sys / Velo) |
+|---|---:|---:|---:|---:|---:|
+| `Descendants` + `Count` | 1,000 | 21.73 us | **15.05 us** | **1.44×** | 80 B / **0 B** |
+| `Elements` + `Attributes` + `Sum` | 1,000 | 23.11 us | 39.98 us | 0.58× | 296 B / **0 B** |
+| `InDocumentOrder` + `Count` (`SequenceInfo`) | 2,000 | 39,506.35 us | **1.27 ns** | **O(1)** | 16,144 B / **0 B** |
+
 ---
 
 ### Full Benchmark Results (Pending Full Run)
@@ -488,4 +539,4 @@ xychart-beta
 dotnet test VeloLinq/VeloLinq.slnx
 ```
 
-The xUnit suites in `VeloLinq.Tests` and `VeloLinq.Parallel.Tests` verify sequential and parallel operator semantics, edge cases, cancellation, `OrderablePartitioner<T>` ordering, randomized differential parity against `System.Linq` / `System.Linq.Parallel`, and `.NET 11` `System.Linq.Enumerable` + `System.Linq.ParallelEnumerable` API & overload coverage.
+The xUnit suites in `VeloLinq.Tests`, `VeloLinq.Parallel.Tests`, and `VeloLinq.Xml.Tests` verify sequential, parallel, and XML operator semantics, edge cases, cancellation, `OrderablePartitioner<T>` ordering, randomized differential parity against `System.Linq` / `System.Linq.Parallel` / `System.Xml.Linq`, and `.NET 11` API & overload coverage.
