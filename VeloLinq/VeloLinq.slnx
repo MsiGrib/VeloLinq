@@ -3,4 +3,5 @@
   <Project Path="VeloLinq.Benchmark/VeloLinq.Benchmark.csproj" />
   <Project Path="VeloLinq.Parallel.Tests/VeloLinq.Parallel.Tests.csproj" />
   <Project Path="VeloLinq.Tests/VeloLinq.Tests.csproj" />
+  <Project Path="VeloLinq.Xml.Tests/VeloLinq.Xml.Tests.csproj" />
 </Solution>

@@ -65,7 +65,7 @@ internal static class BenchmarkRunnerUi
     private static int GetCategoryOrder(string? ns)
     {
         if (ns is null)
-            return 4;
+            return 5;
         if (ns.EndsWith(".Aggregations", StringComparison.Ordinal))
             return 0;
         if (ns.EndsWith(".Materialization", StringComparison.Ordinal))
@@ -74,7 +74,9 @@ internal static class BenchmarkRunnerUi
             return 2;
         if (ns.EndsWith(".Parallel", StringComparison.Ordinal))
             return 3;
-        return 4;
+        if (ns.EndsWith(".Xml", StringComparison.Ordinal))
+            return 4;
+        return 5;
     }
 
     private static string GetCategoryLabel(string? ns)
@@ -89,6 +91,8 @@ internal static class BenchmarkRunnerUi
             return "Pipelines";
         if (ns.EndsWith(".Parallel", StringComparison.Ordinal))
             return "Parallel";
+        if (ns.EndsWith(".Xml", StringComparison.Ordinal))
+            return "Xml";
         return "Other";
     }
 
@@ -180,6 +184,12 @@ internal static class BenchmarkRunnerUi
             if (token.Equals("par", StringComparison.OrdinalIgnoreCase))
             {
                 filters.Add("*.Parallel.*");
+                continue;
+            }
+
+            if (token.Equals("xml", StringComparison.OrdinalIgnoreCase))
+            {
+                filters.Add("*.Xml.*");
                 continue;
             }
 

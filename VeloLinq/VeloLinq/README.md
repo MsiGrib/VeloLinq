@@ -1,8 +1,8 @@
 # VeloLinq
 
-**VeloLinq** is a high-performance, low-allocation **LINQ to Objects** and **Parallel LINQ (PLINQ)** library for **.NET 11**, built on value-type (`struct` / `ref struct`) sequences, struct enumerators, `ArrayPool<T>` buffers, and structural metadata (`SequenceInfo`).
+**VeloLinq** is a high-performance, low-allocation **LINQ to Objects**, **Parallel LINQ (PLINQ)**, and **LINQ to XML (`XmlLinq`)** library for **.NET 11**, built on value-type (`struct` / `ref struct`) sequences, struct enumerators, `ArrayPool<T>` buffers, and structural metadata (`SequenceInfo`).
 
-- **Current**: Full `System.Linq.Enumerable` and `System.Linq.ParallelEnumerable` (PLINQ) API & overload parity for `T[]`, `List<T>`, `IEnumerable<T>`, `IEnumerable`, `ReadOnlySpan<T>`, `Partitioner<T>`/`OrderablePartitioner<T>`, and sequence factories (`Range`, `Repeat`, `Empty`, `Sequence`, `InfiniteSequence`, `VeloParallel`).
+- **Current**: Full `System.Linq.Enumerable`, `System.Linq.ParallelEnumerable` (PLINQ), and `System.Xml.Linq` (LINQ to XML) API & overload parity for `T[]`, `List<T>`, `IEnumerable<T>`, `IEnumerable`, `ReadOnlySpan<T>`, `Partitioner<T>`/`OrderablePartitioner<T>`, `XContainer`/`XElement`/`XNode`, and sequence factories (`Range`, `Repeat`, `Empty`, `Sequence`, `InfiniteSequence`, `VeloParallel`, `VeloXml`).
 - **Planned**: ...
 
 ## Quick Start
@@ -101,6 +101,22 @@ var bag = new ConcurrentBag<int>();
 Partitioner.Create(numbers, loadBalance: true).AsVeloParallel().ForAll(bag.Add);
 ```
 
+### LINQ to XML (`XmlLinq`)
+
+```csharp
+using System.Xml.Linq;
+
+XDocument doc = XDocument.Parse("<catalog><book price='10'/><book price='25'/></catalog>");
+
+int totalPrice = doc.Root!
+    .VeloDescendants("book")
+    .Attributes("price")
+    .Select(static a => int.Parse(a.Value))
+    .Sum(); // 35
+
+doc.Root!.VeloDescendants("book").Where(static b => (int)b.Attribute("price")! < 15).Remove();
+```
+
 ## Benchmark Highlights (`N = 100,000`, `ShortRun`, .NET 11)
 
 | Scenario | System.Linq | VeloLinq | Speedup | Allocated (Sys / Velo) |
@@ -119,5 +135,7 @@ Partitioner.Create(numbers, loadBalance: true).AsVeloParallel().ForAll(bag.Add);
 | PLINQ `Zip` (`AsOrdered`) | 96,440 ns | **40,160 ns** | **2.40×** | 7.75 KB / **1.08 KB** |
 | PLINQ `Min` + `Max` | 100,002 ns | **54,587 ns** | **1.83×** | 13.73 KB / **2.18 KB** |
 | PLINQ `Aggregate` | 139,025 ns | **105,671 ns** | **1.32×** | 7.24 KB / **1.05 KB** |
+| XML `Descendants` + `Count` (`N = 1,000`) | 21,730 ns | **15,050 ns** | **1.44×** | 80 B / **0 B** |
+| XML `InDocumentOrder` + `Count` (`N = 2,000`) | 39,506,351 ns | **1.27 ns** | **O(1)** | 16,144 B / **0 B** |
 
 Full documentation, examples, and benchmark suite: [github.com/MsiGrib/VeloLinq](https://github.com/MsiGrib/VeloLinq).
